@@ -53,6 +53,7 @@ import {
   UserCircle,
   PhoneOutgoing,
   Mail as MailIcon,
+  Ban,
 } from "lucide-react";
 import Axios from "../services/axios";
 import { api } from "../services/endpoints";
@@ -76,6 +77,11 @@ const ViewRideDetails = () => {
   const [isBooked, setIsBooked] = useState(false)
   const user = useSelector(state => state.user)
 
+  const isOwnRide = Boolean(
+    user?._id &&
+    rideDetails?.driver &&
+    (rideDetails.driver._id ? rideDetails.driver._id.toString() : rideDetails.driver.toString()) === user._id.toString()
+  );
 
   useEffect(() => {
     const passangers = rideDetails?.passengers;
@@ -141,9 +147,14 @@ const ViewRideDetails = () => {
   };
 
   const handleBookRide = async (e) => {
-    e.preventDefault()
+    e.preventDefault();
 
-    setIsLoading(true)
+    if (isOwnRide) {
+      toast.error("You cannot book your own offered ride");
+      return;
+    }
+
+    setIsLoading(true);
     try {
       const bookingData = {
         rideId: rideDetails._id,
@@ -1106,21 +1117,47 @@ const ViewRideDetails = () => {
 
             {/* Action Buttons */}
             <div className="space-y-3">
+              {isOwnRide && (
+                <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-amber-800 text-xs sm:text-sm font-medium flex items-center gap-2">
+                  <Info className="w-4 h-4 flex-shrink-0 text-amber-600" />
+                  <span>You offered this ride. You cannot book seats on your own ride.</span>
+                </div>
+              )}
+
               <button
                 type="button"
                 onClick={(e) => handleBookRide(e)}
-                disabled={isBooked}
-                className={`w-full py-3.5 md:py-4 rounded-2xl font-bold text-base md:text-lg flex items-center justify-center transition-all duration-200 cursor-pointer ${
-                  isBooked
+                disabled={isBooked || isOwnRide}
+                className={`w-full py-3.5 md:py-4 rounded-2xl font-bold text-base md:text-lg flex items-center justify-center transition-all duration-200 ${
+                  isOwnRide
+                    ? "bg-amber-100 text-amber-800 border border-amber-300 cursor-not-allowed shadow-none"
+                    : isBooked
                     ? "bg-gray-200 text-gray-400 cursor-not-allowed shadow-none"
-                    : "bg-gradient-to-r from-[#E10600] to-[#FF3B30] hover:from-[#c50500] hover:to-[#e6352b] hover:shadow-lg text-white shadow-md active:scale-[0.98]"
+                    : "bg-gradient-to-r from-[#E10600] to-[#FF3B30] hover:from-[#c50500] hover:to-[#e6352b] hover:shadow-lg text-white shadow-md active:scale-[0.98] cursor-pointer"
                 }`}
               >
-                <CheckCircle className="mr-2 w-5 h-5" />
-                {isBooked ? "Already Requested" : rideDetails?.isFullSharing
-                  ? "Book now"
-                  : `Book ${selectedSeats} Seat${selectedSeats > 1 ? "s" : ""}`}
-                <ChevronRight className="ml-2 w-5 h-5" />
+                {isOwnRide ? (
+                  <>
+                    <Ban className="mr-2 w-5 h-5 text-amber-700" />
+                    <span>Your Offered Ride (Cannot Book)</span>
+                  </>
+                ) : isBooked ? (
+                  <>
+                    <CheckCircle className="mr-2 w-5 h-5" />
+                    <span>Already Requested</span>
+                    <ChevronRight className="ml-2 w-5 h-5" />
+                  </>
+                ) : (
+                  <>
+                    <CheckCircle className="mr-2 w-5 h-5" />
+                    <span>
+                      {rideDetails?.isFullSharing
+                        ? "Book now"
+                        : `Book ${selectedSeats} Seat${selectedSeats > 1 ? "s" : ""}`}
+                    </span>
+                    <ChevronRight className="ml-2 w-5 h-5" />
+                  </>
+                )}
               </button>
 
               <button

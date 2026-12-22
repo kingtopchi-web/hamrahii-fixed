@@ -952,9 +952,10 @@ export const handleGetRideDetailsById = async (req, res, next) => {
 
 export const handleRequestRide = async (req, res, next) => {
   try {
-    const { userId, seatsBooked = 1, rideId } = req.body;
+    const { seatsBooked = 1, rideId } = req.body;
+    const effectiveUserId = req.userId || req.body.userId;
 
-    if (!validateObjectId(userId, "Invalid userId", res)) return;
+    if (!validateObjectId(effectiveUserId, "Invalid userId", res)) return;
     if (!validateObjectId(rideId, "Invalid rideId", res)) return;
 
     if (!Number.isInteger(seatsBooked) || seatsBooked <= 0) {
@@ -964,7 +965,7 @@ export const handleRequestRide = async (req, res, next) => {
       });
     }
 
-    const user = await userModel.findById(userId);
+    const user = await userModel.findById(effectiveUserId);
     if (!user) {
       return res.status(404).json({
         success: false,
@@ -983,9 +984,18 @@ export const handleRequestRide = async (req, res, next) => {
       });
     }
 
+    // 🚫 Driver cannot book their own offered ride
+    const driverId = (ride.driver?._id || ride.driver).toString();
+    if (driverId === effectiveUserId.toString()) {
+      return res.status(400).json({
+        success: false,
+        message: "You cannot book your own offered ride",
+      });
+    }
+
     // 🚫 Check for existing request
     const existingPassenger = ride.passengers.find(
-      (p) => (p.user?._id || p.user).toString() === userId.toString(),
+      (p) => (p.user?._id || p.user).toString() === effectiveUserId.toString(),
     );
 
     if (existingPassenger && existingPassenger.status !== "cancelled" && existingPassenger.status !== "rejected") {
@@ -1019,7 +1029,7 @@ export const handleRequestRide = async (req, res, next) => {
       existingPassenger.cancellationReason = null;
     } else {
       ride.passengers.push({
-        user: userId,
+        user: effectiveUserId,
         seatsBooked,
       });
     }

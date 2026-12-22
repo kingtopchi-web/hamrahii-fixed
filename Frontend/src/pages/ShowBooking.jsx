@@ -30,12 +30,20 @@ import {
 import Axios from '../services/axios'
 import { api } from '../services/endpoints'
 import { toast } from 'react-toastify'
+import { useSelector } from 'react-redux'
 
 const ShowBooking = ({ setShowBooking, rideDetails , selectedSeats}) => {
+  const user = useSelector(state => state.user)
   const [loading, setLoading] = useState(false)
   const [step, setStep] = useState(1)
   const [seats, setSeats] = useState(selectedSeats || 1)
   const [estimatedFare, setEstimatedFare] = useState(0)
+
+  const isOwnRide = Boolean(
+    user?._id &&
+    rideDetails?.driver &&
+    (rideDetails.driver._id ? rideDetails.driver._id.toString() : rideDetails.driver.toString()) === user._id.toString()
+  )
   
   useEffect(() => {
     if (rideDetails.pricePerSeat) {
@@ -64,6 +72,11 @@ const ShowBooking = ({ setShowBooking, rideDetails , selectedSeats}) => {
 
   const handleBookRide = async (e) => {
     e.preventDefault()
+
+    if (isOwnRide) {
+      toast.error('You cannot book your own offered ride')
+      return
+    }
 
     setLoading(true)
     try {
@@ -427,6 +440,11 @@ const ShowBooking = ({ setShowBooking, rideDetails , selectedSeats}) => {
       </div>
 
       {/* Action Buttons */}
+      {isOwnRide && (
+        <div className='mb-3 p-3 bg-amber-50 border border-amber-200 rounded-lg text-amber-800 text-xs font-medium text-center'>
+          You offered this ride. You cannot book seats on your own ride.
+        </div>
+      )}
       <div className='flex flex-col sm:flex-row gap-3'>
         <button
           type='button'
@@ -438,7 +456,7 @@ const ShowBooking = ({ setShowBooking, rideDetails , selectedSeats}) => {
         <button
           type='button'
           onClick={handleBookRide}
-          disabled={loading}
+          disabled={loading || isOwnRide}
           className='flex-1 px-4 py-3 bg-gradient-to-r from-emerald-500 to-emerald-600 text-white rounded-lg font-medium hover:shadow-lg transition-all text-sm flex items-center justify-center gap-2 group disabled:opacity-50'
         >
           {loading ? (
