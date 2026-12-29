@@ -112,8 +112,9 @@ export const handleVerifyOtpAndLogin = async (req, res, next) => {
 
     if (!validateField(admin, "Admin not found", res)) return;
 
+    const SESSION_MS = 4 * 60 * 60 * 1000; // 4 hours
     const token = jwt.sign({ adminId: admin?._id }, process.env.JWT_SECRET, {
-      expiresIn: "7d",
+      expiresIn: "4h",
     });
 
     const isProd = process.env.NODE_ENV === "production";
@@ -123,6 +124,7 @@ export const handleVerifyOtpAndLogin = async (req, res, next) => {
       secure: isProd, // true only in HTTPS prod
       sameSite: isProd ? "none" : "lax", // lax for localhost
       path: "/",
+      maxAge: SESSION_MS,
     };
 
     res.cookie("adminAccessToken", token, cookieOptions);

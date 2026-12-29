@@ -30,11 +30,15 @@ function App() {
   const { pathname } = useLocation();
 
   useEffect(() => {
-    window.scrollTo({
-      top: 0,
-      left: 0,
-      behavior: "smooth", // use "smooth" if you want animation
-    });
+    const isDashboardNav =
+      pathname.startsWith("/my-profile") || pathname.startsWith("/user/");
+    if (!isDashboardNav) {
+      window.scrollTo({
+        top: 0,
+        left: 0,
+        behavior: "auto",
+      });
+    }
   }, [pathname]);
 
   return (

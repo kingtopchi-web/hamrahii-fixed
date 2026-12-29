@@ -407,6 +407,7 @@ const Dashboard = () => {
     loading = false,
     description = "",
     colorScheme = "emerald",
+    onClick,
   }) => {
     const animatedValue = useCountUp(typeof value === "number" ? value : 0, 1000);
     const displayNum = typeof value === "number" ? animatedValue : value;
@@ -451,8 +452,22 @@ const Dashboard = () => {
     return (
       <motion.div
         whileHover={{ y: -4 }}
+        whileTap={onClick ? { scale: 0.99 } : undefined}
         transition={{ duration: 0.2 }}
-        className={`group bg-[#FFFFFF] rounded-3xl p-6 shadow-card-subtle hover:shadow-card-hover border border-[#E2E8F0]/80 ${theme.cardBorder} transition-all duration-300 relative overflow-hidden`}
+        onClick={onClick}
+        role={onClick ? "button" : undefined}
+        tabIndex={onClick ? 0 : undefined}
+        onKeyDown={
+          onClick
+            ? (e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  onClick();
+                }
+              }
+            : undefined
+        }
+        className={`group bg-[#FFFFFF] rounded-3xl p-6 shadow-card-subtle hover:shadow-card-hover border border-[#E2E8F0]/80 ${theme.cardBorder} transition-all duration-300 relative overflow-hidden ${onClick ? "cursor-pointer" : ""}`}
       >
         <div className="flex items-center justify-between mb-4">
           <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-transform group-hover:scale-105 duration-200 ${theme.iconBg}`}>
@@ -1352,6 +1367,7 @@ const Dashboard = () => {
             loading={statsLoading}
             description="All rides created"
             colorScheme="emerald"
+            onClick={() => navigate("/admin/rides")}
           />
           <StatCard
             title="Active Users"
@@ -1362,6 +1378,7 @@ const Dashboard = () => {
             loading={statsLoading}
             description={`of ${dashboardData.overview.totalUsers} total users`}
             colorScheme="indigo"
+            onClick={() => navigate("/admin/users")}
           />
           <StatCard
             title="Today's Rides"
@@ -1372,6 +1389,7 @@ const Dashboard = () => {
             loading={statsLoading}
             description={`${dashboardData.overview.upcomingRides} upcoming`}
             colorScheme="amber"
+            onClick={() => navigate("/admin/rides")}
           />
           <StatCard
             title="Total Revenue"
@@ -1382,12 +1400,19 @@ const Dashboard = () => {
             loading={statsLoading}
             description={`₹${dashboardData.overview.todayRevenue?.toLocaleString() || "0"} today`}
             colorScheme="purple"
+            onClick={() => navigate("/admin/analytics")}
           />
         </div>
 
         {/* Second Row Stats - More API 1 Data */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-          <div className="bg-[#FFFFFF] rounded-2xl p-5 shadow-card-subtle border border-[#E2E8F0] hover:shadow-card-hover transition-all">
+          <div
+            onClick={() => navigate("/admin/analytics")}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") navigate("/admin/analytics"); }}
+            className="bg-[#FFFFFF] rounded-2xl p-5 shadow-card-subtle border border-[#E2E8F0] hover:border-emerald-200 hover:shadow-card-hover transition-all cursor-pointer"
+          >
             <div className="flex items-center gap-3.5">
               <div className="w-10 h-10 rounded-xl bg-[#ECFDF5] text-emerald-600 flex items-center justify-center shrink-0 border border-emerald-100">
                 <Target className="w-5 h-5" />
@@ -1405,7 +1430,13 @@ const Dashboard = () => {
             </div>
           </div>
 
-          <div className="bg-[#FFFFFF] rounded-2xl p-5 shadow-card-subtle border border-[#E2E8F0] hover:shadow-card-hover transition-all">
+          <div
+            onClick={() => navigate("/admin/analytics")}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") navigate("/admin/analytics"); }}
+            className="bg-[#FFFFFF] rounded-2xl p-5 shadow-card-subtle border border-[#E2E8F0] hover:border-amber-200 hover:shadow-card-hover transition-all cursor-pointer"
+          >
             <div className="flex items-center gap-3.5">
               <div className="w-10 h-10 rounded-xl bg-[#FFFBEB] text-[#F59E0B] flex items-center justify-center shrink-0 border border-amber-100">
                 <Award className="w-5 h-5" />
@@ -1420,7 +1451,13 @@ const Dashboard = () => {
             </div>
           </div>
 
-          <div className="bg-[#FFFFFF] rounded-2xl p-5 shadow-card-subtle border border-[#E2E8F0] hover:shadow-card-hover transition-all">
+          <div
+            onClick={() => navigate("/admin/cars")}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") navigate("/admin/cars"); }}
+            className="bg-[#FFFFFF] rounded-2xl p-5 shadow-card-subtle border border-[#E2E8F0] hover:border-purple-200 hover:shadow-card-hover transition-all cursor-pointer"
+          >
             <div className="flex items-center gap-3.5">
               <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0 border border-purple-100">
                 <Clock className="w-5 h-5" />
@@ -1435,7 +1472,13 @@ const Dashboard = () => {
             </div>
           </div>
 
-          <div className="bg-[#FFFFFF] rounded-2xl p-5 shadow-card-subtle border border-[#E2E8F0] hover:shadow-card-hover transition-all">
+          <div
+            onClick={() => navigate("/admin/users")}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") navigate("/admin/users"); }}
+            className="bg-[#FFFFFF] rounded-2xl p-5 shadow-card-subtle border border-[#E2E8F0] hover:border-red-200 hover:shadow-card-hover transition-all cursor-pointer"
+          >
             <div className="flex items-center gap-3.5">
               <div className="w-10 h-10 rounded-xl bg-[#FEF2F2] text-[#EF4444] flex items-center justify-center shrink-0 border border-[#FCA5A5]">
                 <Sparkles className="w-5 h-5" />

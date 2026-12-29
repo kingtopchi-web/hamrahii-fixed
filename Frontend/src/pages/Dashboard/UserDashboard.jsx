@@ -39,10 +39,10 @@ const UserDashboard = () => {
   const isVerified = user?.isVerified === "verified" || user?.isVerified === "review";
 
   const stats = [
-    { icon: Car, label: 'Offered Rides', value: user?.totalRides || 0, subtitle: 'Journeys made', color: 'from-blue-500 to-cyan-400' },
-    { icon: Wallet, label: 'Wallet Balance', value: `₹${balance}`, subtitle: 'Available funds', color: 'from-emerald-500 to-teal-400' },
-    { icon: Package, label: 'Parcels', value: user?.parcelsCount || 0, subtitle: 'Sent & Received', color: 'from-purple-500 to-pink-500' },
-    { icon: Clock, label: 'Bookings', value: user?.bookingsCount || 0, subtitle: 'Total booked', color: 'from-amber-500 to-orange-400' },
+    { icon: Car, label: 'Offered Rides', value: user?.totalRides || 0, subtitle: 'Journeys made', color: 'from-blue-500 to-cyan-400', link: '/my-profile/offered-rides' },
+    { icon: Wallet, label: 'Wallet Balance', value: `₹${balance}`, subtitle: 'Available funds', color: 'from-emerald-500 to-teal-400', link: '/my-profile/wallet' },
+    { icon: Package, label: 'Parcels', value: user?.parcelsCount || 0, subtitle: 'Sent & Received', color: 'from-purple-500 to-pink-500', link: '/user/my-parcels' },
+    { icon: Clock, label: 'Bookings', value: user?.bookingsCount || 0, subtitle: 'Total booked', color: 'from-amber-500 to-orange-400', link: '/my-profile/bookings' },
   ];
 
   const quickActions = [
@@ -87,52 +87,57 @@ const UserDashboard = () => {
                 <div className="absolute top-0 right-0 -mr-16 -mt-16 w-72 h-72 rounded-full bg-red-600/15 blur-3xl pointer-events-none" />
                 <div className="absolute bottom-0 left-1/4 -mb-16 w-60 h-60 rounded-full bg-blue-500/10 blur-3xl pointer-events-none" />
                 
-                <div className="relative z-10 p-6 md:p-8 lg:p-9 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-                  <div className="space-y-2">
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--bg-surface)]/10 text-xs font-semibold text-gray-200 border border-white/10 backdrop-blur-sm">
-                      <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                      <span>Hamrahi Smart Mobility</span>
-                    </div>
-                    <h1 className="text-2xl md:text-3xl lg:text-4xl font-extrabold tracking-tight text-white">
-                      Welcome back, {user?.firstName || 'User'}! 👋
-                    </h1>
-                    <p className="text-slate-300 text-sm md:text-base max-w-lg leading-relaxed">
-                      Find rides, share travel costs, or deliver parcels effortlessly across your city.
-                    </p>
+                <div className="relative z-10 p-5 sm:p-6 md:p-7 flex flex-col gap-3">
+                  {/* Top badge */}
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-white/10 text-xs font-semibold text-gray-100 border border-white/15 backdrop-blur-sm w-fit">
+                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                    <span>Hamrahi Smart Mobility</span>
                   </div>
-                  
-                  <div className="flex flex-wrap sm:flex-nowrap gap-3 w-full md:w-auto shrink-0">
-                    <KycGuard>
+
+                  {/* Greeting on left, action buttons on right side */}
+                  <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+                    <div className="min-w-0 space-y-1">
+                      <h1 className="text-xl sm:text-2xl lg:text-[26px] font-extrabold tracking-tight text-white whitespace-nowrap">
+                        Welcome back, {user?.firstName || 'User'}! 👋
+                      </h1>
+                      <p className="text-slate-200 text-xs sm:text-sm leading-relaxed">
+                        Find rides, share travel costs, or deliver parcels effortlessly across your city.
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
+                      <KycGuard>
+                        <motion.button 
+                          whileHover={{ scale: 1.02 }}
+                          whileTap={{ scale: 0.98 }}
+                          onClick={() => navigate('/rides')}
+                          className="px-3.5 py-2 bg-red-600 hover:bg-red-700 text-white font-bold rounded-lg shadow-md shadow-red-600/25 flex items-center justify-center gap-1.5 text-xs sm:text-sm transition-all cursor-pointer whitespace-nowrap"
+                        >
+                          <Search size={14} />
+                          Find a Ride
+                        </motion.button>
+                      </KycGuard>
+                      <KycGuard>
+                        <motion.button 
+                          whileHover={{ scale: 1.02 }}
+                          whileTap={{ scale: 0.98 }}
+                          onClick={() => navigate('/offer-ride')}
+                          className="px-3.5 py-2 bg-white/15 hover:bg-white/25 text-white border border-white/20 font-bold rounded-lg backdrop-blur-sm transition-all flex items-center justify-center gap-1.5 text-xs sm:text-sm cursor-pointer whitespace-nowrap"
+                        >
+                          <Car size={14} />
+                          Offer a Ride
+                        </motion.button>
+                      </KycGuard>
                       <motion.button 
-                        whileHover={{ scale: 1.03 }}
-                        whileTap={{ scale: 0.97 }}
-                        onClick={() => navigate('/rides')}
-                        className="px-5 py-3 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl shadow-lg shadow-red-600/25 flex items-center justify-center gap-2 text-sm transition-all"
+                        whileHover={{ scale: 1.02 }}
+                        whileTap={{ scale: 0.98 }}
+                        onClick={() => navigate('/user/parcel-delivery')}
+                        className="px-3.5 py-2 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-lg shadow-md shadow-emerald-600/25 flex items-center justify-center gap-1.5 text-xs sm:text-sm transition-all cursor-pointer whitespace-nowrap"
                       >
-                        <Search size={16} />
-                        Find a Ride
+                        <Package size={14} />
+                        Parcel Delivery
                       </motion.button>
-                    </KycGuard>
-                    <KycGuard>
-                      <motion.button 
-                        whileHover={{ scale: 1.03 }}
-                        whileTap={{ scale: 0.97 }}
-                        onClick={() => navigate('/offer-ride')}
-                        className="px-5 py-3 bg-[var(--bg-surface)]/10 hover:bg-[var(--bg-surface)]/15 text-white border border-white/15 font-bold rounded-xl backdrop-blur-sm transition-all flex items-center justify-center gap-2 text-sm"
-                      >
-                        <Car size={16} />
-                        Offer a Ride
-                      </motion.button>
-                    </KycGuard>
-                    <motion.button 
-                      whileHover={{ scale: 1.03 }}
-                      whileTap={{ scale: 0.97 }}
-                      onClick={() => navigate('/user/parcel-delivery')}
-                      className="px-5 py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-lg shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2 text-sm transition-all cursor-pointer"
-                    >
-                      <Package size={16} />
-                      Parcel Delivery
-                    </motion.button>
+                    </div>
                   </div>
                 </div>
               </motion.div>
@@ -150,7 +155,12 @@ const UserDashboard = () => {
                     <motion.div
                       key={index}
                       whileHover={{ y: -3, scale: 1.01 }}
-                      className="bg-[var(--bg-surface)] rounded-2xl p-5 border border-[var(--border-subtle)] shadow-xs hover:shadow-md transition-all duration-200 relative overflow-hidden group"
+                      whileTap={{ scale: 0.99 }}
+                      onClick={() => navigate(stat.link)}
+                      role="button"
+                      tabIndex={0}
+                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') navigate(stat.link); }}
+                      className="bg-[var(--bg-surface)] rounded-2xl p-5 border border-[var(--border-subtle)] hover:border-gray-300 shadow-xs hover:shadow-md transition-all duration-200 relative overflow-hidden group cursor-pointer"
                     >
                       <div className={`absolute -right-6 -top-6 w-20 h-20 bg-gradient-to-br ${stat.color} rounded-full opacity-10 blur-xl group-hover:opacity-20 transition-opacity duration-300`} />
                       

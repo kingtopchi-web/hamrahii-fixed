@@ -221,26 +221,28 @@ const ParcelDelivery = () => {
           <main className="lg:col-span-9 space-y-6 lg:h-full lg:overflow-y-auto hide-scrollbar pb-16 lg:pb-6 lg:px-0 px-4">
             <div className="bg-[var(--bg-surface)] rounded-2xl border border-[var(--border-subtle)]/50 shadow-sm p-6 lg:p-8 min-h-[500px]">
               {/* Header */}
-              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 pb-6 border-b border-[var(--border-subtle)]">
-                <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 bg-red-50 text-red-600 rounded-2xl flex items-center justify-center">
-                    <Truck size={24} />
+              <div className="mb-6 pb-5 border-b border-[var(--border-subtle)] space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-11 h-11 bg-red-50 text-red-600 rounded-xl flex items-center justify-center shrink-0">
+                      <Truck size={22} />
+                    </div>
+                    <div className="min-w-0">
+                      <h1 className="text-xl sm:text-2xl font-bold text-[#111111] leading-tight">Parcel Deliveries</h1>
+                      <p className="text-xs sm:text-sm text-gray-500 truncate">
+                        Manage and verify your accepted parcel delivery orders
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <h1 className="text-2xl font-bold text-[#111111]">Parcel Deliveries</h1>
-                    <p className="text-sm text-gray-500">
-                      Manage and verify your accepted parcel delivery orders
-                    </p>
-                  </div>
+
+                  <ParcelModeToggle variant="button" className="shrink-0 w-fit" />
                 </div>
 
-                {/* Parcel Mode Toggle & Tabs */}
-                <div className="flex flex-wrap items-center gap-3">
-                  <ParcelModeToggle variant="button" />
-                  <div className="flex bg-gray-100 p-1 rounded-xl">
+                {/* Tabs */}
+                <div className="inline-flex bg-gray-100 p-1 rounded-lg">
                   <button
                     onClick={() => setActiveTab("active")}
-                    className={`px-4 py-2 text-xs font-bold rounded-lg transition-all ${
+                    className={`px-4 py-2 text-xs font-bold rounded-md transition-all whitespace-nowrap cursor-pointer ${
                       activeTab === "active"
                         ? "bg-[var(--bg-surface)] text-gray-900 shadow-sm"
                         : "text-gray-500 hover:text-gray-900"
@@ -250,7 +252,7 @@ const ParcelDelivery = () => {
                   </button>
                   <button
                     onClick={() => setActiveTab("completed")}
-                    className={`px-4 py-2 text-xs font-bold rounded-lg transition-all ${
+                    className={`px-4 py-2 text-xs font-bold rounded-md transition-all whitespace-nowrap cursor-pointer ${
                       activeTab === "completed"
                         ? "bg-[var(--bg-surface)] text-gray-900 shadow-sm"
                         : "text-gray-500 hover:text-gray-900"
@@ -258,7 +260,6 @@ const ParcelDelivery = () => {
                   >
                     Completed ({completedDeliveries.length})
                   </button>
-                  </div>
                 </div>
               </div>
 
