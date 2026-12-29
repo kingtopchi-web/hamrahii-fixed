@@ -67,33 +67,41 @@ export const PricingForm = ({
 
 
   const calculatePriceForDistance = (distance, slabs) => {
-    const sorted = [...slabs].sort((a, b) => a.minKm - b.minKm);
+    const numericDistance = Number(distance) || 0;
+    if (!Array.isArray(slabs) || slabs.length === 0 || numericDistance <= 0) {
+      return "0.00";
+    }
 
-    let slab = sorted.find((s) => distance >= s.minKm && distance <= s.maxKm);
+    const sorted = [...slabs].sort((a, b) => Number(a.minKm || 0) - Number(b.minKm || 0));
+
+    let slab = sorted.find(
+      (s) => numericDistance >= Number(s.minKm || 0) && numericDistance <= Number(s.maxKm ?? Infinity)
+    );
 
     if (!slab) {
       slab = sorted[sorted.length - 1];
     }
 
-    // console.log(slab, "this is slab ");
-
     setFormData((prev) => ({ ...prev, fullSharing: slab?.fullSharing }));
 
-    // 🔥 YOUR LOGIC
-    const total = slab.baseFare + distance * slab.perKm;
+    const baseFare = Number(slab?.baseFare || 0);
+    const minKm = Number(slab?.minKm || 0);
+    const perKm = Number(slab?.perKm || 0);
+    const extraKm = Math.max(0, numericDistance - minKm);
+    const total = baseFare + extraKm * perKm;
 
     return total.toFixed(2);
   };
 
   const handlePriceInputBlur = (e) => {
-    if (pricingData.pricePerSeat > maxCharge) {
+    if (maxCharge > 0 && pricingData.pricePerSeat > maxCharge) {
       setPricingData((prev) => ({
         ...prev,
         pricePerSeat: Math.round(maxCharge),
       }));
     }
 
-    if (pricingData.pricePerSeat < minCharge) {
+    if (minCharge > 0 && pricingData.pricePerSeat < minCharge) {
       setPricingData((prev) => ({
         ...prev,
         pricePerSeat: Math.round(minCharge),
@@ -101,46 +109,42 @@ export const PricingForm = ({
     }
   };
 
+  const currentDistance = Number(formData?.distance || formData?.routeDetails?.distanceInKm || 0);
+  const currentVehicleTypeId = formData?.carDetails?.vehicleTypeId;
+
   useEffect(() => {
     const loadPricing = async () => {
-      // console.log(formData, "this is formData");
+      if (!currentVehicleTypeId || currentDistance <= 0) return;
 
-      const price = await handleGetPricingSlabs(
-        formData?.carDetails?.vehicleTypeId,
-        Number(formData?.distance || formData?.routeDetails?.distanceInKm),
-      );
+      const price = await handleGetPricingSlabs(currentVehicleTypeId, currentDistance);
+      const numericPrice = Number(price || 0);
 
       setPricingData((prev) => ({
         ...prev,
-        pricePerSeat: Math.round(price || 0),
+        pricePerSeat: Math.round(numericPrice),
       }));
 
-      const { min, max } = calculatePlusMinusFivePercent(Number(price || 0));
+      const { min, max } = calculatePlusMinusFivePercent(numericPrice);
 
       setMinCharge(min);
       setMaxCharege(max);
     };
 
-    if (formData?.distance || formData?.routeDetails?.distanceInKm) {
-      loadPricing();
-    }
-  }, [formData?.distance || formData?.routeDetails?.distanceInKm]);
+    loadPricing();
+  }, [currentDistance, currentVehicleTypeId]);
 
 
 
   const handleGetPricingSlabs = async (vehicleTypeId, distance) => {
     try {
-    
-
       const res = await Axios.post(api.vehicleType.getPricingSlabs, {
         vehicleTypeId,
       });
 
-      // console.log(res , "this is response ")
-      return calculatePriceForDistance(distance, res?.data?.slabs);
+      return calculatePriceForDistance(distance, res?.data?.slabs || []);
     } catch (error) {
-      toast.info(error?.response?.data?.message);
-      // console.log(error , "this si error")
+      toast.info(error?.response?.data?.message || "Unable to load pricing slabs for this vehicle.");
+      return "0.00";
     }
   };
 

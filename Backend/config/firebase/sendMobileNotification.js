@@ -2,6 +2,7 @@ import userModel from "../../models/user.model.js";
 import admin from "../firebaseAdmin.js";
 
 export const sendToSingle = async ({ token, title, body, image, route }) => {
+    if (!admin.apps.length) return;
     try {
         await admin.messaging().send({
             token,
@@ -43,6 +44,12 @@ export const sendToMultiple = async ({
     image,
     route,
 }) => {
+    if (!admin.apps.length) {
+        return {
+            successCount: 0,
+            failureCount: 0,
+        };
+    }
     try {
 
         // Step 1: Validate tokens

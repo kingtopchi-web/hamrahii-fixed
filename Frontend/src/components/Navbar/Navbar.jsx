@@ -17,6 +17,7 @@ import { toast } from "react-toastify";
 import logo from "../../assets/logo.jpg"
 import { getDefaultProfilePhoto } from "../../utils/profileImageHelper";
 import { clearUserSessionDrafts } from "../../utils/sessionCleaner";
+import ParcelModeToggle from "../Rider/ParcelModeToggle";
 
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -536,6 +537,9 @@ const Navbar = () => {
             <div className="flex items-center space-x-3 mr-8 lg:mr-24">
               {isLoggedIn ? (
                 <>
+                  {/* Quick Parcel Mode Toggle */}
+                  <ParcelModeToggle variant="pill" />
+
                   {/* Notification Bell */}
                   <div className="relative notification-dropdown-container">
                     <motion.button
@@ -899,6 +903,9 @@ const Navbar = () => {
             </div>
           ) : (
             <div className="flex items-center space-x-2">
+              {/* Quick Parcel Mode Toggle Mobile */}
+              <ParcelModeToggle variant="pill" compact />
+
               {/* Notification Bell Mobile */}
               <div className="relative notification-dropdown-container">
                 <button

@@ -118,7 +118,7 @@ const routes = createBrowserRouter([
       },
       {
         path: "/offer-ride",
-        element: <OfferRide />,
+        element: <ProtectUser><OfferRide /></ProtectUser>,
       },
       {
         path: "/privacy",
@@ -146,15 +146,15 @@ const routes = createBrowserRouter([
       },
       {
         path: "/payment",
-        element: <PaymentPage />,
+        element: <ProtectUser><PaymentPage /></ProtectUser>,
       },
       {
         path: "/payment-success",
-        element: <PaymentSuccess />,
+        element: <ProtectUser><PaymentSuccess /></ProtectUser>,
       },
       {
         path: "/payment-failed",
-        element: <PaymentFailed />,
+        element: <ProtectUser><PaymentFailed /></ProtectUser>,
       },
       {
         path: "/how-it-works",

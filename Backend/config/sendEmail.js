@@ -6,15 +6,19 @@ const transporter = nodemailer.createTransport({
     secure: true,
     port: 465,
     auth: {
-        user: "humrahiiofficial@gmail.com",
-        pass: "xrjo qppz fzac nnvk" 
+        user: process.env.EMAIL_USER,
+        pass: process.env.EMAIL_PASS,
     }
 });
 
 const sendEmail = async ({ to, subject, html, bcc }) => {
     try {
+        if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
+            console.warn("⚠️ Email skipped: EMAIL_USER or EMAIL_PASS not set in .env");
+            return;
+        }
         await transporter.sendMail({
-            from: "humrahiiofficial@gmail.com",
+            from: process.env.EMAIL_USER,
             to,
             subject,
             html,

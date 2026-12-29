@@ -14,6 +14,7 @@ import {
 import LiveRouteTrackingMap from "../../components/Tracking/LiveRouteTrackingMap";
 import AddMoneyModal from "../profile/wallet/AddMoneyModal";
 import useLiveLocationTracker from "../../hooks/useLiveLocationTracker";
+import ParcelModeToggle from "../../components/Rider/ParcelModeToggle";
 
 const ParcelDelivery = () => {
   const dispatch = useDispatch();
@@ -233,8 +234,10 @@ const ParcelDelivery = () => {
                   </div>
                 </div>
 
-                {/* Tabs */}
-                <div className="flex bg-gray-100 p-1 rounded-xl">
+                {/* Parcel Mode Toggle & Tabs */}
+                <div className="flex flex-wrap items-center gap-3">
+                  <ParcelModeToggle variant="button" />
+                  <div className="flex bg-gray-100 p-1 rounded-xl">
                   <button
                     onClick={() => setActiveTab("active")}
                     className={`px-4 py-2 text-xs font-bold rounded-lg transition-all ${
@@ -255,6 +258,7 @@ const ParcelDelivery = () => {
                   >
                     Completed ({completedDeliveries.length})
                   </button>
+                  </div>
                 </div>
               </div>
 

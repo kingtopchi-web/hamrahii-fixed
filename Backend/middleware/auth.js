@@ -25,7 +25,11 @@ export const auth = async (req, res, next) => {
         try {
             data = jwt.verify(token, process.env.JWT_SECRET);
         } catch (err) {
-            data = jwt.decode(token);
+            return res.status(401).json({
+                message: "Unauthorized: Invalid or expired token",
+                error: true,
+                success: false
+            });
         }
 
         if (!data || !data.userId) {
@@ -46,5 +50,61 @@ export const auth = async (req, res, next) => {
 
     } catch (error) {
         next(error)
+    }
+}
+
+export const authOrAdmin = async (req, res, next) => {
+    try {
+        let token = req?.cookies?.accessToken || req?.cookies?.adminAccessToken;
+
+        if (!token && req?.headers?.authorization) {
+            token = req.headers.authorization.replace(/^Bearer\s+/i, "").trim();
+        }
+        if (!token && req?.headers?.["x-access-token"]) {
+            token = req.headers["x-access-token"];
+        }
+        if (!token && req?.headers?.["admin-token"]) {
+            token = req.headers["admin-token"];
+        }
+
+        if (!token) {
+            return res.status(401).json({
+                message: "Unauthorized: Please Login",
+                error: true,
+                success: false
+            });
+        }
+
+        let data;
+        try {
+            data = jwt.verify(token, process.env.JWT_SECRET);
+        } catch (err) {
+            return res.status(401).json({
+                message: "Unauthorized: Invalid or expired token",
+                error: true,
+                success: false
+            });
+        }
+
+        if (data?.userId) {
+            req.userId = data.userId;
+            return next();
+        }
+
+        if (data?.adminId) {
+            const adminUser = await userModel.findOne({ _id: data.adminId, role: "admin" });
+            if (adminUser) {
+                req.adminId = data.adminId;
+                return next();
+            }
+        }
+
+        return res.status(401).json({
+            message: "Unauthorized: Invalid token",
+            error: true,
+            success: false
+        });
+    } catch (error) {
+        next(error);
     }
 }

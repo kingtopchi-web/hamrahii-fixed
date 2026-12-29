@@ -5,7 +5,7 @@ import avatar from "../../assets/default-avatar.jpg";
 import {
   User, Home, Route, Clock, Calendar, CreditCard,
   ChevronRight, WalletIcon, IndianRupee, Gift,
-  MapMinus, PlusCircle, Car, HelpCircle, XIcon, Truck
+  MapMinus, PlusCircle, Car, HelpCircle, XIcon, Truck, Shield
 } from "lucide-react";
 import { useSelector } from "react-redux";
 import { getDefaultProfilePhoto } from "../../utils/profileImageHelper";
@@ -39,9 +39,8 @@ const UserSidebar = ({ mobileMenuOpen, setMobileMenuOpen }) => {
       ]
     },
     {
-      title: "ACCOUNT",
+      title: "VEHICLE",
       items: [
-        { path: "/my-profile", label: "Personal Details", icon: User, exact: true },
         { path: "/my-profile/cars", label: "Vehicle", icon: Car },
       ]
     },
@@ -70,6 +69,13 @@ const UserSidebar = ({ mobileMenuOpen, setMobileMenuOpen }) => {
       items: [
         { path: "/my-profile/wallet", label: "Wallet", icon: CreditCard },
         { path: "/my-profile/support", label: "Help & Support", icon: HelpCircle },
+      ]
+    },
+    {
+      title: "ACCOUNT",
+      items: [
+        { path: "/my-profile", label: "Personal Details", icon: User, exact: true },
+        { path: "/my-profile/kyc", label: "KYC Verification", icon: Shield },
       ]
     }
   ];

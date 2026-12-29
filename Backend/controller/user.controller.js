@@ -297,7 +297,7 @@ export const handleSendOtpForPasswordReset = async (req, res, next) => {
     const { phone } = req.body;
 
     if (!phone) {
-      res.status(400).json({
+      return res.status(400).json({
         message: "Phone is required",
         error: true,
         success: false,
@@ -1377,7 +1377,7 @@ export const sendPhoneVerificationOTP = async (req, res, next) => {
     console.log("requesting......")
 
     if (!phone) {
-      res.status(400).json({
+      return res.status(400).json({
         message: "Phone is required",
         error: true,
         success: false,
@@ -1423,7 +1423,7 @@ export const verifyPhoneOTP = async (req, res, next) => {
     // console.log(req.body)
 
     if (!otp || !phone) {
-      res.status(400).json({
+      return res.status(400).json({
         message: "Phone and OTP are required",
         error: true,
         success: false,

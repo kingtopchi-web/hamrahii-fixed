@@ -4,7 +4,11 @@ import vehicleTypeModel from "./models/vehicleType.model.js";
 
 configDotenv();
 
-const MONGO_URI = "mongodb://hamrahiUser:Humrahii999@148.135.136.177:27017/hamrahi?authSource=hamrahi";
+const MONGO_URI = process.env.MONGO_URI;
+if (!MONGO_URI) {
+  console.error("MONGO_URI is not set in environment variables.");
+  process.exit(1);
+}
 
 async function seedVehicles() {
   try {

@@ -79,7 +79,7 @@ const buildMessage = ({ token, title, body, icon, link, image }) => {
 
 
 export const sendToMany = async ({ tokens, title, body, icon, link , image}) => {
-  if (!tokens || !Array.isArray(tokens) || tokens.length === 0) {
+  if (!admin.apps.length || !tokens || !Array.isArray(tokens) || tokens.length === 0) {
     return { successCount: 0, failureCount: 0, failedTokens: [] };
   }
 

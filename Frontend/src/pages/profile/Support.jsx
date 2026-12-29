@@ -335,13 +335,13 @@ const Support = () => {
     {
       icon: <Phone size={24} />,
       title: "24/7 Helpline",
-      details: ["+91-9876543210", "+91-9876543211"],
+      details: ["+91-5223657491", "+91-8081333082"],
       description: "Call us anytime for urgent assistance"
     },
     {
       icon: <Mail size={24} />,
       title: "Email Support",
-      details: ["support@carpoolapp.com", "help@carpoolapp.com"],
+      details: ["support@humrahii.com", "help@humrahii.com"],
       description: "Response within 24 hours"
     },
     {

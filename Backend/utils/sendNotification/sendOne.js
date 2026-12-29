@@ -25,6 +25,7 @@ const buildMessage = ({ token, title, body, icon, link }) => ({
 
 
 export const sendToOne = async ({ token, title, body, icon, link }) => {
+  if (!admin.apps.length) return;
   // console.log(link)
   const message = buildMessage({ token, title, body, icon, link });
 

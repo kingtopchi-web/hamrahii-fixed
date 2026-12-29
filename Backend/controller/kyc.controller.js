@@ -127,6 +127,14 @@ export const getKycStatus = async (req, res) => {
 // Webhook for external provider to call if integrated
 export const kycCallback = async (req, res) => {
     try {
+        const webhookSecret = process.env.KYC_WEBHOOK_SECRET;
+        if (!webhookSecret || req.headers["x-kyc-webhook-secret"] !== webhookSecret) {
+            return res.status(401).json({
+                success: false,
+                message: "Unauthorized webhook request."
+            });
+        }
+
         const { reference, status, reason } = req.body;
 
         const user = await User.findOne({ "kyc.verificationReference": reference });

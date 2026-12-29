@@ -1,7 +1,7 @@
 import { Router } from "express";
 import {  handeGetTransactionDetails, handleAddBio, handleConfirmDlDetails, handleCreditWallet, handleEditBasicDetails, handleGetFullUserDetails, handleGetReferralDetails, handleGetRidesBooking, handleGetUserNotifications, handleMarkNotificationsAsRead, handleDeleteNotifications, handlegetVirtualTransaction, handleGoogleLogin, handleGoogleSignIn, handleRegisterUser, handleSaveMobileFcm, handleSaveNewFcmToken, handleSendOtpForPasswordReset, handleUpdateUserLocation, handleToggleLiveLocation, handleUpdateLiveLocation, handleUploadProfilePic, handleUserContactSupport, handleUserLogin, handleUserLogout, handleVerifyDrivingLicences, handleVerifyOtpAndResetPassword, sendEmailVerificationOTP, sendPhoneVerificationOTP, updatePreferences, verifyEmailOTP, verifyPhoneOTP } from "../controller/user.controller.js";
 import { auth } from "../middleware/auth.js";
-import { handleExe } from "../controller/ride.controller.js";
+import { isAdmin } from "../middleware/isAdmin.js";
 import { handleGetCommision } from "../controller/default.controller.js";
 
 
@@ -21,9 +21,8 @@ userRouter.post("/google-registration" ,handleRegisterUser )
 userRouter.post("/google-sign-in" ,handleGoogleSignIn)
 userRouter.post("/contact" , handleUserContactSupport)
 userRouter.post("/save-fcm" , auth , handleSaveNewFcmToken)
-userRouter.post("/credit-wallet" , auth , handleCreditWallet)
+userRouter.post("/credit-wallet" , isAdmin , handleCreditWallet)
 userRouter.get("/transaction" , auth , handeGetTransactionDetails)
-userRouter.post("/exe" , handleExe)
 userRouter.get("/ride-booking-history", auth, handleGetRidesBooking)
 userRouter.post("/send-email-verification-otp", auth, sendEmailVerificationOTP)
 userRouter.post("/verify-email-otp", auth, verifyEmailOTP)
@@ -36,7 +35,7 @@ userRouter.get("/get-referrals" , auth , handleGetReferralDetails)
 userRouter.get("/get-virtual-transaction" , auth , handlegetVirtualTransaction)
 userRouter.post("/get-dl-details" , auth , handleVerifyDrivingLicences)
 userRouter.post("/confirm-dl-details" , auth , handleConfirmDlDetails)
-userRouter.post("/save-mobile-fcm" , handleSaveMobileFcm)
+userRouter.post("/save-mobile-fcm" , auth , handleSaveMobileFcm)
 userRouter.post("/update-location" , auth , handleUpdateUserLocation)
 userRouter.get("/commision" , handleGetCommision)
 userRouter.get("/notifications", auth, handleGetUserNotifications)

@@ -17,6 +17,7 @@ import { handleSendNotificationOnRideCreate } from "../utils/rideNotificationSen
 import { exec } from "node:child_process";
 import path from "node:path";
 import Commision from "../models/commision.model.js";
+import vehicleTypeModel from "../models/vehicleType.model.js";
 
 
 export const handleCreateRide = async (req, res, next) => {
@@ -67,7 +68,9 @@ export const handleCreateRide = async (req, res, next) => {
 
     if (
       !validateField(
-        user?.isVerified === "verified",
+        user?.isVerified === "verified" ||
+          user?.isVerified === true ||
+          user?.kyc?.status === "VERIFIED",
         "User is not verifed",
         res,
       )
@@ -119,6 +122,38 @@ export const handleCreateRide = async (req, res, next) => {
       )
     )
       return;
+
+    // ---------------- VALIDATE PRICE AGAINST VEHICLE SLABS (Option A) ----------------
+    const numericDistance = Number(req.body?.distance || 0);
+    const vehicleTypeId = userCar?.vehicleTypeId || carDetails?.vehicleTypeId;
+    if (vehicleTypeId && numericDistance > 0) {
+      const vt = await vehicleTypeModel.findById(vehicleTypeId).select("pricing").lean();
+      const slabs = vt?.pricing?.slabs;
+      if (Array.isArray(slabs) && slabs.length > 0) {
+        const sorted = [...slabs].sort((a, b) => Number(a.minKm || 0) - Number(b.minKm || 0));
+        const slab =
+          sorted.find(
+            (s) =>
+              numericDistance >= Number(s.minKm || 0) &&
+              numericDistance <= Number(s.maxKm ?? Infinity)
+          ) || sorted[sorted.length - 1];
+
+        const baseFare = Number(slab?.baseFare || 0);
+        const minKm = Number(slab?.minKm || 0);
+        const perKm = Number(slab?.perKm || 0);
+        const expectedPrice = baseFare + Math.max(0, numericDistance - minKm) * perKm;
+        const minAllowed = Math.floor(expectedPrice * 0.95) - 2;
+        const maxAllowed = Math.ceil(expectedPrice * 1.05) + 2;
+
+        if (Number(pricePerSeat) < minAllowed || Number(pricePerSeat) > maxAllowed) {
+          return res.status(400).json({
+            message: `Price per seat must be between ₹${Math.max(0, Math.round(expectedPrice * 0.95))} and ₹${Math.round(expectedPrice * 1.05)} for ${Math.round(numericDistance)} km.`,
+            error: true,
+            success: false,
+          });
+        }
+      }
+    }
 
     const base = totalSeats * pricePerSeat;
 

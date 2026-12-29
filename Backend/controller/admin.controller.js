@@ -49,7 +49,7 @@ export const handleSendLoginOtp = async (req, res, next) => {
       .findOne({ email, role: "admin" })
       .select("+password +name");
 
-     console.log(isUser , "this is user ")
+    console.log(isUser, "this is user ")
 
     if (!validateField(isUser?.password, "Admin not found", res)) return;
 
@@ -112,7 +112,9 @@ export const handleVerifyOtpAndLogin = async (req, res, next) => {
 
     if (!validateField(admin, "Admin not found", res)) return;
 
-    const token = jwt.sign({ adminId: admin?._id }, process.env.JWT_SECRET);
+    const token = jwt.sign({ adminId: admin?._id }, process.env.JWT_SECRET, {
+      expiresIn: "7d",
+    });
 
     const isProd = process.env.NODE_ENV === "production";
 
@@ -1644,11 +1646,11 @@ export const handleUpdateCommision = async (req, res, next) => {
       commision.type = type,
         commision.value = value
       commision.isCommision = isCommision
-      
+
       if (parcelRequestExpiry !== undefined) {
-          commision.parcelRequestExpiry = parcelRequestExpiry
+        commision.parcelRequestExpiry = parcelRequestExpiry
       }
-      
+
       commision.save()
 
       return res.status(200).json({

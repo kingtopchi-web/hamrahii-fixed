@@ -48,7 +48,7 @@ const UserDashboard = () => {
   const quickActions = [
     { icon: Search, label: 'Find a Ride', color: 'text-blue-600', bg: 'bg-blue-50', link: '/rides' },
     { icon: Car, label: 'Offer a Ride', color: 'text-emerald-600', bg: 'bg-emerald-50', link: '/offer-ride' },
-    { icon: Clock, label: 'My Bookings', color: 'text-purple-600', bg: 'bg-purple-50', link: '/my-profile/bookings' },
+    { icon: Package, label: 'Parcel Delivery', color: 'text-rose-600', bg: 'bg-rose-50', link: '/user/parcel-delivery' },
     { icon: Wallet, label: 'Add Money', color: 'text-amber-600', bg: 'bg-amber-50', link: '/my-profile/wallet' },
   ];
 
@@ -124,6 +124,15 @@ const UserDashboard = () => {
                         Offer a Ride
                       </motion.button>
                     </KycGuard>
+                    <motion.button 
+                      whileHover={{ scale: 1.03 }}
+                      whileTap={{ scale: 0.97 }}
+                      onClick={() => navigate('/user/parcel-delivery')}
+                      className="px-5 py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-lg shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2 text-sm transition-all cursor-pointer"
+                    >
+                      <Package size={16} />
+                      Parcel Delivery
+                    </motion.button>
                   </div>
                 </div>
               </motion.div>
@@ -227,7 +236,33 @@ const UserDashboard = () => {
                           {user?.dlVerified ? (
                             <span className="text-emerald-700 font-bold text-[11px] bg-emerald-50 border border-emerald-200/50 px-2.5 py-0.5 rounded-full">Verified</span>
                           ) : (
-                            <button onClick={() => navigate('/my-profile/verify-driving-license')} className="text-blue-600 hover:underline font-bold text-xs">Verify Now</button>
+                            <button onClick={() => navigate('/my-profile/verify-driving-license')} className="text-blue-600 hover:underline font-bold text-xs cursor-pointer">Verify Now</button>
+                          )}
+                        </div>
+
+                        <div className="flex items-center justify-between p-3 rounded-xl bg-gray-50/70 border border-[var(--border-subtle)]">
+                          <div className="flex items-center gap-3">
+                            <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${
+                              user?.kyc?.status === 'VERIFIED'
+                                ? 'bg-emerald-100 text-emerald-600'
+                                : user?.kyc?.status === 'PENDING'
+                                  ? 'bg-amber-100 text-amber-600'
+                                  : user?.kyc?.status === 'REJECTED'
+                                    ? 'bg-red-100 text-red-600'
+                                    : 'bg-gray-200 text-gray-400'
+                            }`}>
+                              <Shield size={16} />
+                            </div>
+                            <span className="font-semibold text-xs text-gray-700">Aadhaar / KYC Verification</span>
+                          </div>
+                          {user?.kyc?.status === 'VERIFIED' ? (
+                            <span className="text-emerald-700 font-bold text-[11px] bg-emerald-50 border border-emerald-200/50 px-2.5 py-0.5 rounded-full">Verified</span>
+                          ) : user?.kyc?.status === 'PENDING' ? (
+                            <button onClick={() => navigate('/my-profile/kyc')} className="text-amber-700 font-bold text-[11px] bg-amber-50 border border-amber-200/60 px-2.5 py-0.5 rounded-full hover:underline cursor-pointer">Pending</button>
+                          ) : user?.kyc?.status === 'REJECTED' ? (
+                            <button onClick={() => navigate('/my-profile/kyc')} className="text-red-600 hover:underline font-bold text-xs cursor-pointer">Retry KYC</button>
+                          ) : (
+                            <button onClick={() => navigate('/my-profile/kyc')} className="text-blue-600 hover:underline font-bold text-xs cursor-pointer">Verify Now</button>
                           )}
                         </div>
                       </div>

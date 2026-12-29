@@ -129,17 +129,17 @@ const Referrals = () => {
       return
     }
 
-    const message = `Join me on VibeRide! Use my referral code "${referralData.referralCode}" to get ₹100 bonus. Register here: ${referralLink}`
+    const message = `Join me on HumRahii! Use my referral code "${referralData.referralCode}" to get ₹100 bonus. Register here: ${referralLink}`
     
     switch (platform) {
       case 'whatsapp':
         window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank')
         break
       case 'telegram':
-        window.open(`https://t.me/share/url?url=${encodeURIComponent(referralLink)}&text=${encodeURIComponent('Join me on VibeRide!')}`, '_blank')
+        window.open(`https://t.me/share/url?url=${encodeURIComponent(referralLink)}&text=${encodeURIComponent('Join me on HumRahii!')}`, '_blank')
         break
       case 'email':
-        window.open(`mailto:?subject=Join me on VibeRide&body=${encodeURIComponent(message)}`, '_blank')
+        window.open(`mailto:?subject=Join me on HumRahii&body=${encodeURIComponent(message)}`, '_blank')
         break
       case 'facebook':
         window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(referralLink)}`, '_blank')

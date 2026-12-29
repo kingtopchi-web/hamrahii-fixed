@@ -293,7 +293,7 @@ export const handleCreateParcel = async (req, res) => {
               tokens,
               title: "New Parcel Request 📦",
               body: `Pickup: ${validPickup.city || validPickup.address || "Nearby"}\nDrop: ${validDropoff.city || validDropoff.address || "Destination"}`,
-              link: `/rider/parcel-request/${newParcel._id}`
+              link: "/user/dashboard"
             }).catch(err => console.error("Notification error:", err));
           }
         }

@@ -65,7 +65,8 @@ const getPickupMarkerUri = () => {
 
 const mapOptions = {
   disableDefaultUI: true,
-  zoomControl: false,
+  gestureHandling: "greedy",
+  zoomControl: true,
   mapTypeControl: false,
   streetViewControl: false,
   fullscreenControl: false,
@@ -249,36 +250,43 @@ const FindingDriverScreen = ({ parcel: initialParcel, onBack, onDriverAssigned, 
   };
 
   return (
-    <div className="relative min-h-[calc(100vh-10rem)] max-w-xl mx-auto flex flex-col justify-between bg-[var(--bg-surface)] rounded-3xl border border-[var(--border-subtle)] shadow-xl overflow-hidden">
+    <div className="relative w-full my-2 flex flex-col bg-[var(--bg-surface)] rounded-2xl border border-[var(--border-subtle)] shadow-md overflow-hidden">
       
       {/* Top Navigation Bar */}
-      <div className="p-4 sm:p-5 flex items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/90 backdrop-blur-md z-10">
-        <button
-          onClick={onBack}
-          className="flex items-center gap-1.5 text-xs sm:text-sm font-bold text-gray-700 hover:text-gray-900 bg-gray-50 hover:bg-gray-100 px-3 py-1.5 rounded-xl border border-[var(--border-subtle)] transition cursor-pointer"
-        >
-          <ArrowLeft size={16} />
-          <span>My Parcel</span>
-        </button>
+      <div className="px-4 py-3 sm:px-5 sm:py-3.5 grid grid-cols-3 items-center border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] z-10">
+        <div className="flex justify-start">
+          <button
+            onClick={onBack}
+            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-gray-700 hover:text-gray-900 bg-gray-50 hover:bg-gray-100 px-3 py-1.5 rounded-lg border border-gray-200 transition cursor-pointer whitespace-nowrap"
+          >
+            <ArrowLeft size={15} />
+            <span>My Parcel</span>
+          </button>
+        </div>
 
-        <div className="text-center">
-          <h2 className="text-sm sm:text-base font-extrabold text-gray-900">
+        <div className="text-center min-w-0">
+          <h2 className="text-sm sm:text-base font-extrabold text-gray-900 leading-tight truncate">
             {isAccepted ? "Driver Assigned" : "Finding a Driver"}
           </h2>
-          <p className="text-[11px] text-gray-500 font-medium">
+          <p className="text-[11px] text-gray-500 font-medium leading-tight mt-0.5 truncate">
             {isAccepted ? "Parcel accepted by rider" : "Searching near you"}
           </p>
         </div>
 
-        <div className="w-16 flex justify-end">
-          {isRefreshing && (
-            <RefreshCw size={15} className="animate-spin text-blue-600" />
+        <div className="flex justify-end">
+          {isRefreshing ? (
+            <RefreshCw size={16} className="animate-spin text-blue-600" />
+          ) : (
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-blue-700 bg-blue-50 border border-blue-100 px-2.5 py-1 rounded-full">
+              <span className="w-1.5 h-1.5 rounded-full bg-blue-600 animate-pulse" />
+              3 km
+            </span>
           )}
         </div>
       </div>
 
       {/* Main Interactive Map Section */}
-      <div className="relative w-full h-[320px] sm:h-[380px] bg-gray-100 overflow-hidden">
+      <div className="relative w-full h-[270px] sm:h-[330px] bg-gray-100 overflow-hidden">
         {isLoaded ? (
           <GoogleMap
             mapContainerStyle={{ width: "100%", height: "100%" }}
@@ -349,10 +357,10 @@ const FindingDriverScreen = ({ parcel: initialParcel, onBack, onDriverAssigned, 
         {/* Pulse Radar Overlay on Map */}
         {!isAccepted && (
           <div className="absolute top-3 left-3 pointer-events-none">
-            <div className="flex items-center gap-2 bg-[var(--bg-surface)]/90 backdrop-blur-md px-3 py-1.5 rounded-full border border-[var(--border-subtle)]/80 shadow-xs">
-              <span className="relative flex h-2.5 w-2.5">
+            <div className="flex items-center gap-2 bg-white/95 backdrop-blur-sm px-3 py-1.5 rounded-lg border border-gray-200/90 shadow-sm">
+              <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-blue-600"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-600"></span>
               </span>
               <span className="text-[11px] font-bold text-gray-700">
                 Searching within 3 km
@@ -363,7 +371,7 @@ const FindingDriverScreen = ({ parcel: initialParcel, onBack, onDriverAssigned, 
       </div>
 
       {/* Bottom Content / Status & Actions */}
-      <div className="p-5 sm:p-6 bg-[var(--bg-surface)] space-y-4">
+      <div className="p-4 sm:p-5 bg-[var(--bg-surface)] space-y-3.5">
         
         {/* State A: Still Finding Driver */}
         {!isAccepted && (

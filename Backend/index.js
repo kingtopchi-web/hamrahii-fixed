@@ -1,10 +1,10 @@
+import "dotenv/config";
 import express from "express"
 import fs from "fs"
 import path from "path"
 import { handleDefaultGetRequest, handleHealthCheck } from "./controller/default.controller.js";
 import { handleError } from "./middleware/handleError.js";
 import userRouter from "./routes/user.routes.js";
-import { configDotenv } from "dotenv";
 import { connectDatabase } from "./config/connectDb.js";
 import cors from "cors"
 import cookieParser from "cookie-parser";
@@ -32,7 +32,6 @@ import { handleSendNotificationOnRideCreate } from "./utils/rideNotificationSend
 import otpModel from "./models/otp.model.js";
 import { sendToMany } from "./utils/sendNotification/sendToMany.js";
 
-configDotenv()
 const app = express();
 connectDatabase()
 app.use(express.json())
@@ -51,14 +50,14 @@ const allowedOrigins = [
   "capacitor://localhost",
 
 ];
- 
+
 app.use(cors({
   origin: function (origin, callback) {
     if (!origin) return callback(null, true); // allow Postman, mobile apps
 
     if (allowedOrigins.includes(origin) || origin.endsWith('.onrender.com')) {
       callback(null, true);
-    } else { 
+    } else {
       callback(new Error("Not allowed by CORS"));
     }
   },
@@ -78,7 +77,7 @@ app.use("/api/admin", adminRouter)
 app.use("/api/support", supportRouter)
 app.use("/api/blog", blogRouter)
 app.use("/api/vehicleType", VehicleTypeRouter)
-app.use("/api/payment", paymentRouter) 
+app.use("/api/payment", paymentRouter)
 app.use("/api/parcel", parcelRouter)
 app.use("/api/weather", weatherRouter)
 app.use("/api/kyc", kycRouter)
@@ -113,48 +112,16 @@ app.use("/vehicles", (req, res) => {
 });
 
 
- 
 
 
- 
- 
-const handleShowUser = async () => {
 
-  const Rides = await rideModel.deleteMany({driver : "6986fa58da3398151886cea6"})
-  console.log(Rides)
 
-  const user = await userModel.findByIdAndUpdate("6986fa58da3398151886cea6" , {
-    $set : {
-      wallet : { 
-        balance : 0,
-        transactions : []
-      }
-    }
-  })
-
-  console.log(user)
-
-  // const data = {
-  //   tokens : user.mobileFcm,
-  //   title : "Testing",
-  //   body : "This is for testing purpose ",
-  //   icon : "", 
-  //   link : "https://humrahii.com",
-  //   image : "https://cdn.pixabay.com/photo/2015/04/19/08/32/flower-729510_1280.jpg"
-  // }
-
-  // const result = await sendToMany(data) 
-  // console.log(result , "this is result...") 
-} 
- 
-// handleShowUser()
-  
 
 app.post("/api/check-error", (req, res) => {
   console.log(req.body, "this is body ")
-})  
-  
- 
+})
+
+
 
 
 

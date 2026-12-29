@@ -24,6 +24,8 @@ import { useNavigate } from "react-router-dom";
 
 // RideCard Component
 const OfferedRideCard = ({ ride, index, onViewDetails }) => {
+  const [imgError, setImgError] = useState(false);
+
   const getRideStatus = () => {
     const now = new Date();
     const departure = new Date(ride.departureTime);
@@ -34,8 +36,8 @@ const OfferedRideCard = ({ ride, index, onViewDetails }) => {
       if (hoursLeft < 24) {
         return {
           color: "bg-[#E10600]",
-          bgColor: "bg-gradient-to-r from-red-50 to-orange-50",
-          borderColor: "border-[var(--border-subtle)]",
+          bgColor: "bg-red-50",
+          badgeBorder: "border-red-100",
           text: "DEPARTING SOON",
           hours: hoursLeft,
           textColor: "text-[#E10600]",
@@ -43,20 +45,20 @@ const OfferedRideCard = ({ ride, index, onViewDetails }) => {
       }
       return {
         color: "bg-blue-600",
-        bgColor: "bg-gradient-to-r from-blue-50 to-cyan-50",
-        borderColor: "border-[var(--border-subtle)]",
+        bgColor: "bg-blue-50",
+        badgeBorder: "border-blue-100",
         text: "UPCOMING",
         hours: hoursLeft,
         textColor: "text-blue-600",
       };
     }
     return {
-      color: "bg-[#B8B8B8]",
-      bgColor: "bg-gradient-to-r from-gray-50 to-slate-50",
-      borderColor: "border-[var(--border-subtle)]",
+      color: "bg-gray-300",
+      bgColor: "bg-gray-100",
+      badgeBorder: "border-gray-200",
       text: "COMPLETED",
       hours: 0,
-      textColor: "text-[#555555]",
+      textColor: "text-gray-600",
     };
   };
 
@@ -75,243 +77,201 @@ const OfferedRideCard = ({ ride, index, onViewDetails }) => {
   };
 
   const calculateOccupancy = () => {
-    return ((ride.totalSeats - ride.availableSeats) / ride.totalSeats) * 100;
+    const total = Number(ride?.totalSeats) || 0;
+    const available = Number(ride?.availableSeats) || 0;
+    if (total <= 0) return 0;
+    const filled = Math.max(0, Math.min(total, total - available));
+    return (filled / total) * 100;
   };
 
+  const occupancy = calculateOccupancy();
+
   const getOccupancyColor = (percentage) => {
-    if (percentage >= 75) return "bg-[#E10600]";
-    if (percentage >= 50) return "bg-yellow-500";
-    return "bg-red-500";
+    if (percentage >= 75) return "bg-emerald-500";
+    if (percentage >= 40) return "bg-amber-500";
+    return "bg-[#E10600]";
+  };
+
+  const getOccupancyLabel = (percentage) => {
+    if (percentage >= 75) return { text: "High", cls: "text-emerald-600" };
+    if (percentage >= 40) return { text: "Medium", cls: "text-amber-600" };
+    return { text: "Low", cls: "text-gray-500" };
   };
 
   const status = getRideStatus();
+  const occLabel = getOccupancyLabel(occupancy);
+  const rawImage = ride?.carDetails?.images?.[0];
+  const carImageSrc = rawImage
+    ? rawImage.startsWith("http")
+      ? rawImage
+      : `${import.meta.env.VITE_ASSETS_URL || ""}${rawImage}`
+    : null;
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{
-        duration: 0.4,
-        delay: index * 0.05,
+        duration: 0.35,
+        delay: index * 0.04,
         ease: "easeOut",
       }}
-      whileHover={{
-        y: -4,
-        boxShadow: "0 10px 30px rgba(0,0,0,0.08)",
-      }}
+      whileHover={{ y: -2 }}
       className="relative group"
     >
       {/* Main Card */}
-      <div className="bg-[var(--bg-surface)] rounded-xl shadow-sm border border-[var(--border-subtle)] overflow-hidden transition-all duration-300 group-hover:shadow-md">
-        {/* Status Indicator */}
+      <div className="bg-[var(--bg-surface)] rounded-xl shadow-xs border border-[var(--border-subtle)] overflow-hidden transition-all duration-200 group-hover:shadow-md group-hover:border-gray-300">
+        {/* Top Accent Line */}
         <div className={`h-1 w-full ${status.color}`} />
 
-        {/* Card Content */}
-        <div className="p-4 sm:p-6">
-          <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4 sm:gap-6">
-            {/* Left Section - Route Info */}
-            <div className="flex-1">
-              {/* Route Header */}
-              <div className="flex flex-col sm:flex-row sm:items-start gap-4 mb-3 sm:mb-4">
-                {/* Car Image */}
-                <div
-                  className={`w-16 h-16 sm:w-20 sm:h-20 rounded-lg ${status.bgColor} border border-[var(--border-subtle)] overflow-hidden`}
+        <div className="p-3.5 sm:p-4 flex flex-col h-full justify-between gap-2.5">
+          {/* Header Row: Car Thumbnail + Route Info */}
+          <div className="flex items-start gap-3 min-w-0">
+            {/* Car Image */}
+            <div className="w-12 h-12 rounded-lg bg-gray-50 border border-gray-200 overflow-hidden shrink-0 flex items-center justify-center">
+              {carImageSrc && !imgError ? (
+                <img
+                  src={carImageSrc}
+                  onError={() => setImgError(true)}
+                  className="w-full h-full object-cover"
+                  alt="Car"
+                />
+              ) : (
+                <Car className="w-6 h-6 text-gray-400" />
+              )}
+            </div>
+
+            <div className="min-w-0 flex-1">
+              {/* Status Badge */}
+              <div className="flex items-center flex-wrap gap-2 mb-1">
+                <span
+                  className={`inline-flex items-center text-[10px] font-bold tracking-wide px-2 py-0.5 rounded-full border ${status.bgColor} ${status.badgeBorder} ${status.textColor} whitespace-nowrap`}
                 >
-                  {ride?.carDetails?.images?.[0] ? (
-                    <img
-                      src={
-                        import.meta.env.VITE_ASSETS_URL +
-                        ride.carDetails.images[0]
-                      }
-                      className="w-full h-full object-cover"
-                      alt="Car"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center bg-gray-100">
-                      <Car className="w-8 h-8 text-gray-400" />
-                    </div>
-                  )}
-                </div>
-
-                <div className="flex-1">
-                  {/* Status and Title */}
-                  <div className="flex flex-col sm:flex-row sm:items-center gap-2 mb-2">
-                    <div className="flex items-center flex-wrap gap-2">
-                      <span
-                        className={`text-xs sm:text-sm font-semibold px-2 sm:px-3 py-1 rounded-full ${status.bgColor} ${status.textColor} whitespace-nowrap`}
-                      >
-                        {status.text}
-                      </span>
-                      {status.hours < 24 && status.hours > 0 && (
-                        <span className="text-xs text-[#555555]">
-                          • Departs in {status.hours}h
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Route Title */}
-                  <h3 className="text-lg sm:text-xl md:text-2xl font-bold text-[#111111] mb-2 sm:mb-3">
-                    {ride.from?.city || "Unknown"} →{" "}
-                    {ride.to?.city || "Unknown"}
-                  </h3>
-
-                  {/* Time and Date - Responsive Layout */}
-                  <div className="flex flex-col xs:flex-row xs:flex-wrap gap-2 mb-3 sm:mb-4">
-                    <div className="flex items-center gap-2 text-sm text-[#555555]">
-                      <Calendar className="w-4 h-4 flex-shrink-0" />
-                      <span className="truncate">
-                        {getFormattedDate(ride.departureTime)}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2 text-sm text-[#555555]">
-                      <Clock className="w-4 h-4 flex-shrink-0" />
-                      <span className="truncate">
-                        {getFormattedTime(ride.departureTime)}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2 text-sm text-[#555555]">
-                      <MapPin className="w-4 h-4 flex-shrink-0" />
-                      <span className="truncate">
-                        {ride.distance?.toFixed(0) || "0"} km
-                      </span>
-                    </div>
-                  </div>
-                </div>
+                  {status.text}
+                </span>
+                {status.hours < 24 && status.hours > 0 && (
+                  <span className="text-[11px] font-medium text-[#E10600]">
+                    • {status.hours}h left
+                  </span>
+                )}
               </div>
 
-              {/* Stats Grid - Responsive Layout */}
-              <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-2 sm:gap-3">
-                {/* Seats with Progress Bar */}
-                <div className="bg-[#F7F7F7] p-2 sm:p-3 rounded-lg border border-[var(--border-subtle)] hover:border-[#B8B8B8] transition-colors">
-                  <div className="flex items-center justify-between mb-1.5">
-                    <div className="flex items-center gap-2">
-                      <div className="p-1 sm:p-1.5 bg-[var(--bg-surface)] rounded-md border border-[var(--border-subtle)]">
-                        <Users className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#111111]" />
-                      </div>
-                      {ride?.isFullSharing ? (
-                        "full Vehicle"
-                      ) : (
-                        <span className="text-xs font-medium text-[#555555]">
-                          Seats
-                        </span>
-                      )}
-                    </div>
-                    {ride?.isFullSharing ? null : (
-                      <span className="text-sm sm:text-base font-bold text-[#111111]">
-                        {ride.availableSeats}/{ride.totalSeats}
-                      </span>
-                    )}
-                  </div>
-                  <div className="w-full h-1.5 bg-[#E5E5E5] rounded-full overflow-hidden">
-                    <div
-                      className={`h-full rounded-full transition-all duration-500 ${getOccupancyColor(calculateOccupancy())}`}
-                      style={{ width: `${calculateOccupancy()}%` }}
-                    />
-                  </div>
-                </div>
+              {/* Route Title */}
+              <h3 className="text-base sm:text-lg font-bold text-[#111111] truncate">
+                {ride.from?.city || "Unknown"}
+                <span className="mx-1.5 text-gray-400 font-normal">→</span>
+                {ride.to?.city || "Unknown"}
+              </h3>
 
-                {/* Price */}
-                <div className="bg-[#F7F7F7] p-2 sm:p-3 rounded-lg border border-[var(--border-subtle)] hover:border-[#B8B8B8] transition-colors">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <div className="p-1 sm:p-1.5 bg-[var(--bg-surface)] rounded-md border border-[var(--border-subtle)]">
-                        <IndianRupee className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#111111]" />
-                      </div>
-                      <div>
-                        <p className="text-xs font-medium text-[#555555]">
-                          Price
-                        </p>
-                        <p className="text-[10px] text-[#B8B8B8] hidden xs:block">
-                          per seat
-                        </p>
-                      </div>
-                    </div>
-                    <span className="text-sm sm:text-base font-bold text-[#111111]">
-                      ₹{ride.pricePerSeat}
-                    </span>
-                  </div>
-                </div>
+              {/* Meta Info Row */}
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-xs text-[#555555]">
+                <span className="inline-flex items-center gap-1">
+                  <Calendar className="w-3.5 h-3.5 text-gray-400 shrink-0" />
+                  {getFormattedDate(ride.departureTime)}
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <Clock className="w-3.5 h-3.5 text-gray-400 shrink-0" />
+                  {getFormattedTime(ride.departureTime)}
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <MapPin className="w-3.5 h-3.5 text-gray-400 shrink-0" />
+                  {ride.distance?.toFixed(0) || "0"} km
+                </span>
+              </div>
+            </div>
+          </div>
 
-                {/* Distance */}
-                <div className="bg-[#F7F7F7] p-2 sm:p-3 rounded-lg border border-[var(--border-subtle)] hover:border-[#B8B8B8] transition-colors">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <div className="p-1 sm:p-1.5 bg-[var(--bg-surface)] rounded-md border border-[var(--border-subtle)]">
-                        <Navigation2 className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#111111]" />
-                      </div>
-                      <div>
-                        <p className="text-xs font-medium text-[#555555]">
-                          Distance
-                        </p>
-                        <p className="text-[10px] text-[#B8B8B8] hidden xs:block">
-                          kilometers
-                        </p>
-                      </div>
-                    </div>
-                    <span className="text-sm sm:text-base font-bold text-[#111111]">
-                      {ride.distance?.toFixed(0) || "0"}
-                    </span>
+          {/* 2x2 Stats Grid */}
+          <div className="grid grid-cols-2 gap-2 pt-2.5 border-t border-gray-100">
+            {/* Seats */}
+            <div className="bg-gray-50/80 px-2.5 py-2 rounded-lg border border-gray-200/80 flex flex-col justify-between gap-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <div className="p-1.5 bg-white rounded-md border border-gray-200 shrink-0">
+                    <Users className="w-3.5 h-3.5 text-gray-700" />
                   </div>
+                  <span className="text-xs font-medium text-gray-500 truncate">
+                    {ride?.isFullSharing ? "Full Vehicle" : "Seats"}
+                  </span>
                 </div>
-
-                {/* Occupancy Rate */}
-                <div className="bg-[#F7F7F7] p-2 sm:p-3 rounded-lg border border-[var(--border-subtle)] hover:border-[#B8B8B8] transition-colors">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <div className="p-1 sm:p-1.5 bg-[var(--bg-surface)] rounded-md border border-[var(--border-subtle)]">
-                        <Target className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#111111]" />
-                      </div>
-                      <div>
-                        Filled
-                        <p className="text-[10px] text-[#B8B8B8] hidden xs:block">
-                          rate
-                        </p>
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <span className="text-sm sm:text-base font-bold text-[#111111] block">
-                        {calculateOccupancy().toFixed(0)}%
-                      </span>
-                      <span
-                        className={`text-[10px] font-medium ${
-                          calculateOccupancy() >= 75
-                            ? "text-[#E10600]"
-                            : calculateOccupancy() >= 50
-                              ? "text-yellow-600"
-                              : "text-green-600"
-                        }`}
-                      >
-                        {calculateOccupancy() >= 75
-                          ? "High"
-                          : calculateOccupancy() >= 50
-                            ? "Medium"
-                            : "Low"}
-                      </span>
-                    </div>
-                  </div>
-                </div>
+                {!ride?.isFullSharing && (
+                  <span className="text-sm font-bold text-[#111111] whitespace-nowrap">
+                    {ride.availableSeats}/{ride.totalSeats}
+                  </span>
+                )}
+              </div>
+              <div className="w-full h-1.5 bg-gray-200 rounded-full overflow-hidden">
+                <div
+                  className={`h-full rounded-full transition-all duration-500 ${getOccupancyColor(occupancy)}`}
+                  style={{ width: `${occupancy}%` }}
+                />
               </div>
             </div>
 
-            {/* Right Section - Action Button */}
-            <motion.div
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.2 }}
-              className="flex-shrink-0 mt-4 lg:mt-0"
-            >
-              <motion.button
-                whileHover={{ scale: 1.05, backgroundColor: "#d00500" }}
-                whileTap={{ scale: 0.95 }}
-                onClick={() => onViewDetails?.(ride)}
-                className="w-full lg:w-auto bg-[#E10600] text-white px-4 sm:px-6 py-2.5 sm:py-3 rounded-lg font-medium flex items-center gap-2 shadow-sm hover:shadow-md transition-all duration-300 justify-center cursor-pointer text-sm sm:text-base"
-              >
-                <Eye className="w-4 h-4 sm:w-5 sm:h-5" />
-                View Details
-              </motion.button>
-            </motion.div>
+            {/* Price */}
+            <div className="bg-gray-50/80 px-2.5 py-2 rounded-lg border border-gray-200/80 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <div className="p-1.5 bg-white rounded-md border border-gray-200 shrink-0">
+                  <IndianRupee className="w-3.5 h-3.5 text-gray-700" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xs font-medium text-gray-500 leading-tight">Price</p>
+                  <p className="text-[10px] text-gray-400 leading-tight">per seat</p>
+                </div>
+              </div>
+              <span className="text-sm sm:text-base font-bold text-[#111111] whitespace-nowrap">
+                ₹{ride.pricePerSeat}
+              </span>
+            </div>
+
+            {/* Distance */}
+            <div className="bg-gray-50/80 px-2.5 py-2 rounded-lg border border-gray-200/80 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <div className="p-1.5 bg-white rounded-md border border-gray-200 shrink-0">
+                  <Navigation2 className="w-3.5 h-3.5 text-gray-700" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xs font-medium text-gray-500 leading-tight">Distance</p>
+                  <p className="text-[10px] text-gray-400 leading-tight">total</p>
+                </div>
+              </div>
+              <span className="text-sm sm:text-base font-bold text-[#111111] whitespace-nowrap">
+                {ride.distance?.toFixed(0) || "0"} km
+              </span>
+            </div>
+
+            {/* Filled Rate */}
+            <div className="bg-gray-50/80 px-2.5 py-2 rounded-lg border border-gray-200/80 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <div className="p-1.5 bg-white rounded-md border border-gray-200 shrink-0">
+                  <Target className="w-3.5 h-3.5 text-gray-700" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xs font-medium text-gray-500 leading-tight">Filled</p>
+                  <p className="text-[10px] text-gray-400 leading-tight">rate</p>
+                </div>
+              </div>
+              <div className="text-right shrink-0">
+                <span className="text-sm sm:text-base font-bold text-[#111111] block leading-tight">
+                  {occupancy.toFixed(0)}%
+                </span>
+                <span className={`text-[10px] font-semibold ${occLabel.cls}`}>
+                  {occLabel.text}
+                </span>
+              </div>
+            </div>
           </div>
+
+          {/* Action Button */}
+          <motion.button
+            whileHover={{ scale: 1.01 }}
+            whileTap={{ scale: 0.99 }}
+            onClick={() => onViewDetails?.(ride)}
+            className="w-full bg-[#E10600] hover:bg-[#c50500] text-white px-4 py-2 rounded-lg font-semibold flex items-center justify-center gap-2 shadow-xs hover:shadow transition-all cursor-pointer text-xs sm:text-sm"
+          >
+            <Eye className="w-4 h-4" />
+            View Details
+          </motion.button>
         </div>
       </div>
     </motion.div>
@@ -610,7 +570,7 @@ const OfferedRides = () => {
         ) : (
           <>
             {/* Rides List */}
-            <div className="space-y-4 sm:space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
               <AnimatePresence>
                 {rides.map((ride, index) => (
                   <OfferedRideCard

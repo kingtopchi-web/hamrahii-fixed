@@ -30,7 +30,7 @@
     "multer": "^2.0.2",
     "nanoid": "^5.1.6",
     "nodemailer": "^7.0.12",
-    "nodemon": "^3.1.11",
+    "nodemon": "^3.1.15",
     "razorpay": "^2.9.6",
     "ua-parser-js": "^2.0.8"
   }
