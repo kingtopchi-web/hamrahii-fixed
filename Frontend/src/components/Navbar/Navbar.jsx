@@ -239,6 +239,8 @@ const Navbar = () => {
     handleGetUserDetails();
   }, []);
 
+  const isParcelModeOn = Boolean(user?.liveLocationEnabled);
+
   const navItems = [
     {
       name: "Find Rides",
@@ -294,16 +296,20 @@ const Navbar = () => {
     },
     {
       name: "Parcel",
-      path: "/user/send-parcel",
+      path: isParcelModeOn ? "/user/parcel-delivery" : "/user/send-parcel",
       image: "/icons/parcel.png",
       icon: Package,
       dropdown: [
-        {
-          title: "Send Parcel",
-          desc: "Urgent package transport karne ke liye.",
-          path: "/user/send-parcel",
-          icon: Package
-        },
+        ...(!isParcelModeOn
+          ? [
+              {
+                title: "Send Parcel",
+                desc: "Urgent package transport karne ke liye.",
+                path: "/user/send-parcel",
+                icon: Package
+              }
+            ]
+          : []),
         {
           title: "Parcel Delivery",
           desc: "Delivery vehicles aur routes explore karein.",
@@ -324,7 +330,7 @@ const Navbar = () => {
     { name: "Home", path: "/", icon: Home },
     { name: "Find", path: "/rides", image: "/icons/find-ride.png", icon: Search },
     { name: "Offer", path: "/offer-ride", image: "/icons/car.png", icon: MapMinus },
-    { name: "Parcel", path: "/user/send-parcel", image: "/icons/parcel.png", icon: Package },
+    { name: "Parcel", path: isParcelModeOn ? "/user/parcel-delivery" : "/user/send-parcel", image: "/icons/parcel.png", icon: Package },
     { name: "Menu", path: "#", icon: Menu },
   ];
 

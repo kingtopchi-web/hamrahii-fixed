@@ -26,7 +26,7 @@ const MyProfile = () => {
       initial="hidden"
       animate="visible"
       variants={containerVariants}
-      className="min-h-screen bg-gradient-to-br from-white via-[#F9FAFB] to-[#F3F4F6] pt-1 sm:pt-2 pb-10"
+      className="min-h-screen bg-gradient-to-br from-white via-[#F9FAFB] to-[#F3F4F6] pt-1 sm:pt-2 pb-6"
     >
       <div className="max-w-7xl mx-auto sm:px-6 lg:px-8">
         {/* Mobile menu toggle (optional, Navbar handles top level, but if they need it here) */}
@@ -48,10 +48,10 @@ const MyProfile = () => {
           />
 
           {/* Main Content */}
-          <main className="lg:col-span-9 space-y-6 pb-8 px-4 lg:px-0">
+          <main className="lg:col-span-9 space-y-6 pb-4 px-4 lg:px-0">
             <div
               key={location.pathname}
-              className="bg-[var(--bg-surface)] rounded-2xl border border-[var(--border-subtle)]/50 shadow-sm overflow-hidden min-h-[500px]"
+              className="bg-[var(--bg-surface)] rounded-2xl border border-[var(--border-subtle)]/50 shadow-sm overflow-hidden"
             >
               <Outlet />
             </div>

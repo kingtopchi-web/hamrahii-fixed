@@ -19,6 +19,7 @@ import {
   Coins,
   Clock,
   XCircle,
+  ArrowUpDown,
 } from 'lucide-react';
 import { api } from '../../../services/api';
 import Axios from '../../../services/axios';
@@ -58,6 +59,7 @@ const AdminUsersList = () => {
   // Filter state
   const [searchQuery, setSearchQuery] = useState('');
   const [isVerifiedFilter, setIsVerifiedFilter] = useState('');
+  const [sortOrder, setSortOrder] = useState('desc'); // 'desc' = Newest First, 'asc' = Oldest First
   const [debouncedQuery, setDebouncedQuery] = useState('');
 
   // Debounce search input
@@ -81,6 +83,7 @@ const AdminUsersList = () => {
         {
           query: debouncedQuery,
           isVerified: isVerifiedFilter || undefined,
+          sortOrder,
           page: currentPage,
           limit
         }
@@ -106,7 +109,7 @@ const AdminUsersList = () => {
     } finally {
       setLoading(false);
     }
-  }, [debouncedQuery, isVerifiedFilter, currentPage, limit]);
+  }, [debouncedQuery, isVerifiedFilter, sortOrder, currentPage, limit]);
 
   useEffect(() => {
     fetchUsers();
@@ -118,9 +121,15 @@ const AdminUsersList = () => {
     setCurrentPage(1);
   };
 
+  const handleSortChange = (value) => {
+    setSortOrder(value);
+    setCurrentPage(1);
+  };
+
   const clearFilters = () => {
     setSearchQuery('');
     setIsVerifiedFilter('');
+    setSortOrder('desc');
     setCurrentPage(1);
   };
 
@@ -357,8 +366,8 @@ const AdminUsersList = () => {
               </div>
             </div>
 
-            {/* Filters */}
-            <div className="flex items-center space-x-3">
+            {/* Filters & Sort */}
+            <div className="flex flex-wrap items-center gap-3">
               <div className="flex items-center space-x-2">
                 <Filter className="w-4 h-4 text-[#94A3B8]" />
                 <select
@@ -373,7 +382,19 @@ const AdminUsersList = () => {
                 </select>
               </div>
 
-              {(searchQuery || isVerifiedFilter) && (
+              <div className="flex items-center space-x-2">
+                <ArrowUpDown className="w-4 h-4 text-[#94A3B8]" />
+                <select
+                  value={sortOrder}
+                  onChange={(e) => handleSortChange(e.target.value)}
+                  className="px-3.5 py-2.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl text-xs text-[#0F172A] font-semibold focus:outline-none focus:ring-2 focus:ring-red-100 focus:border-[#E10600] transition-all cursor-pointer"
+                >
+                  <option value="desc">Newest First (Date ↓)</option>
+                  <option value="asc">Oldest First (Date ↑)</option>
+                </select>
+              </div>
+
+              {(searchQuery || isVerifiedFilter || sortOrder !== 'desc') && (
                 <button
                   onClick={clearFilters}
                   className="px-3.5 py-2.5 bg-[#F8FAFC] hover:bg-gray-200 text-[#0F172A] rounded-xl text-xs font-bold transition-colors flex items-center space-x-1.5 cursor-pointer"

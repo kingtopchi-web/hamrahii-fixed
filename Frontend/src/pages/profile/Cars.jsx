@@ -122,31 +122,36 @@ const Cars = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#FFFFFF] py-4 sm:py-8">
-      <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6">
+    <div className="bg-[#FFFFFF] py-4 sm:py-5">
+      <div className="max-w-7xl mx-auto px-4 sm:px-5 lg:px-6">
         {/* Header */}
-        <div className="mb-6 sm:mb-8">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4 sm:mb-6">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-[#E10600]/10 rounded-lg">
-                <Car className="w-6 h-6 sm:w-8 sm:h-8 text-[#E10600]" />
+        <div className="mb-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="p-2 bg-[#E10600]/10 rounded-xl shrink-0">
+                <Car className="w-6 h-6 text-[#E10600]" />
               </div>
-              <div>
-                <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-[#111111]">My vehicle</h1>
-                <p className="text-xs sm:text-sm text-[#555555] mt-0.5 sm:mt-1">
-                  Manage your vehicle fleet ({cars.length} {cars.length === 1 ? 'vehicle' : 'vehicles'})
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h1 className="text-xl sm:text-2xl font-bold text-[#111111] leading-tight">My Vehicles</h1>
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80 whitespace-nowrap">
+                    Rides &amp; Parcel Delivery
+                  </span>
+                </div>
+                <p className="text-xs text-[#555555] mt-0.5">
+                  Manage your fleet ({cars.length} {cars.length === 1 ? 'vehicle' : 'vehicles'}) — used for both Ride Sharing and Parcel Delivery
                 </p>
               </div>
             </div>
             
-            <div className="flex flex-col xs:flex-row gap-3">
+            <div className="flex items-center gap-2.5 shrink-0">
               {/* View Toggle for Desktop */}
-              <div className="hidden sm:flex bg-[#F7F7F7] rounded-lg p-1">
+              <div className="hidden sm:flex bg-[#F7F7F7] rounded-lg p-0.5 border border-[var(--border-subtle)] text-xs font-semibold">
                 <button
                   onClick={() => setViewMode('grid')}
-                  className={`px-3 py-1.5 rounded-md transition-colors ${
+                  className={`px-3 py-1.5 rounded-md transition-colors cursor-pointer ${
                     viewMode === 'grid' 
-                      ? 'bg-[var(--bg-surface)] shadow-sm text-[#E10600]' 
+                      ? 'bg-[var(--bg-surface)] shadow-xs text-[#E10600]' 
                       : 'text-[#555555] hover:text-[#111111]'
                   }`}
                 >
@@ -154,9 +159,9 @@ const Cars = () => {
                 </button>
                 <button
                   onClick={() => setViewMode('list')}
-                  className={`px-3 py-1.5 rounded-md transition-colors ${
+                  className={`px-3 py-1.5 rounded-md transition-colors cursor-pointer ${
                     viewMode === 'list' 
-                      ? 'bg-[var(--bg-surface)] shadow-sm text-[#E10600]' 
+                      ? 'bg-[var(--bg-surface)] shadow-xs text-[#E10600]' 
                       : 'text-[#555555] hover:text-[#111111]'
                   }`}
                 >
@@ -166,16 +171,16 @@ const Cars = () => {
 
               <Link
                 to={user?.dlVerified || sessionStorage.getItem("dlSkipped") === "true" ? "/my-profile/add-car": "/my-profile/verify-driving-license"}
-                className="bg-[#E10600] hover:bg-[#C10500] text-white px-4 sm:px-6 py-2.5 sm:py-3 rounded-lg sm:rounded-xl font-medium flex items-center justify-center gap-2 transition-colors text-sm sm:text-base whitespace-nowrap"
+                className="bg-[#E10600] hover:bg-[#C10500] text-white px-4 py-2 rounded-lg font-semibold flex items-center justify-center gap-1.5 transition-colors text-xs sm:text-sm whitespace-nowrap"
               >
-                <Car className="w-4 h-4 sm:w-5 sm:h-5" />
-                <span>Add New vehicle</span>
+                <Car className="w-4 h-4" />
+                <span>Add New Vehicle</span>
               </Link>
             </div>
           </div>
 
           {/* View Toggle for Mobile */}
-          <div className="sm:hidden flex bg-[#F7F7F7] rounded-lg p-1 w-fit mb-4">
+          <div className="sm:hidden flex bg-[#F7F7F7] rounded-lg p-1 w-fit mt-3">
             <button
               onClick={() => setViewMode('grid')}
               className={`px-3 py-1.5 text-xs rounded-md transition-colors ${
@@ -200,10 +205,10 @@ const Cars = () => {
         </div>
 
         {/* Stats */}
-        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mb-6 sm:mb-8">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
           {[
-            { label: "Total vehicle", value: cars.length },
-            { label: "Active vehicle", value: cars.filter(c => !c.isDeleted).length },
+            { label: "Total Vehicles", value: cars.length },
+            { label: "Active Vehicles", value: cars.filter(c => !c.isDeleted).length },
             { 
               label: "Avg. Year", 
               value: cars.length > 0 
@@ -214,10 +219,10 @@ const Cars = () => {
           ].map((stat, index) => (
             <div 
               key={index} 
-              className="bg-[#F7F7F7] rounded-lg sm:rounded-xl p-3 sm:p-4 border border-[var(--border-subtle)]"
+              className="bg-[#F7F7F7] rounded-xl px-3.5 py-2.5 border border-[var(--border-subtle)] flex items-center justify-between gap-2"
             >
-              <p className="text-xs sm:text-sm text-[#555555] mb-1 truncate">{stat.label}</p>
-              <p className="text-lg sm:text-xl md:text-2xl font-bold text-[#111111]">
+              <p className="text-xs font-medium text-[#555555] truncate">{stat.label}</p>
+              <p className="text-lg sm:text-xl font-bold text-[#111111]">
                 {stat.value}
               </p>
             </div>

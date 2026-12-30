@@ -22,6 +22,7 @@ import CreateBanner from "../pages/Admin/Banner/CreateBanner";
 import Commisions from "../pages/Admin/Commisions";
 import Parcels from "../pages/Admin/Parcels";
 import ParcelSlabs from "../pages/Admin/ParcelSlabs";
+import Revenue from "../pages/Admin/Revenue";
 
 const routes = createBrowserRouter([
   {
@@ -116,6 +117,10 @@ const routes = createBrowserRouter([
           {
             path : "/admin/parcel-slabs",
             element : <ParcelSlabs />
+          },
+          {
+            path : "/admin/revenue",
+            element : <Revenue />
           },
         ],
       },

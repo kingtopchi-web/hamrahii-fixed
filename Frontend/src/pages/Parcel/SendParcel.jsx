@@ -13,6 +13,7 @@ import {
 import { useGoogleMaps } from "../../components/maps/GoogleMapsProvider";
 import MapLocationPickerModal from "../../components/maps/MapLocationPickerModal";
 import LiveParcelTrackingModal from "../../components/Tracking/LiveParcelTrackingModal";
+import ParcelModeToggle from "../../components/Rider/ParcelModeToggle";
 
 /* ---------------- GOOGLE MAP LOADER ---------------- */
 
@@ -547,6 +548,32 @@ const SendParcel = () => {
       setIsSubmitting(false);
     }
   };
+
+  if (user?.liveLocationEnabled) {
+    return (
+      <div className="min-h-[70vh] bg-[#F8FAFC] flex items-center justify-center px-4 py-12">
+        <div className="max-w-md w-full bg-white rounded-2xl border border-gray-200 shadow-sm p-6 sm:p-8 text-center space-y-4">
+          <div className="w-14 h-14 mx-auto rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center border border-emerald-100">
+            <Truck className="w-7 h-7" />
+          </div>
+          <h2 className="text-xl font-bold text-gray-900">Parcel Mode is ON</h2>
+          <p className="text-sm text-gray-500 leading-relaxed">
+            You are currently online as a delivery partner. Disable Parcel Mode to send a new parcel.
+          </p>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+            <ParcelModeToggle variant="button" className="w-full sm:w-auto" />
+            <button
+              type="button"
+              onClick={() => navigate("/user/parcel-delivery")}
+              className="w-full sm:w-auto px-4 py-2.5 rounded-lg bg-gray-900 hover:bg-black text-white text-xs font-semibold transition cursor-pointer"
+            >
+              Go to Parcel Deliveries
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] pt-4 sm:pt-6 md:pt-12 pb-12 px-4 sm:px-6 lg:px-8">

@@ -1,6 +1,6 @@
 
 import {Router} from "express"
-import { createBanner, getBanners, getDashboardOverview, getDriverStats, getPerformanceMetrics, getPopularRoutes, getRecentRides, getRevenueAnalytics, handleAdminAddWalletMoney, handleBroadcast, handleDeleteBanner, handleGetAdminDetails, handleGetAllMessage, handleGetAllRides, handleGetAllUsers, handleGetAllUserWithPagination, handleGetRideStats, handleGetSingleUserDetails, handleLogOut, handleSendLoginOtp, handleUpdateCommision, handleUpdateUserVerificationStatus, handleAdminUpdateKycStatus, handleVerifyOtpAndLogin, updateBanner, handleGetAllParcels } from "../controller/admin.controller.js"
+import { createBanner, getBanners, getDashboardOverview, getDriverStats, getPerformanceMetrics, getPopularRoutes, getRecentRides, getRevenueAnalytics, getRevenueManagement, handleAdminAddWalletMoney, handleBroadcast, handleDeleteBanner, handleGetAdminDetails, handleGetAllMessage, handleGetAllRides, handleGetAllUsers, handleGetAllUserWithPagination, handleGetRideStats, handleGetSingleUserDetails, handleLogOut, handleSendLoginOtp, handleUpdateCommision, handleUpdateUserVerificationStatus, handleAdminUpdateKycStatus, handleVerifyOtpAndLogin, updateBanner, handleGetAllParcels } from "../controller/admin.controller.js"
 import { isAdmin } from "../middleware/isAdmin.js"
 import { getPlatformHealth } from "../controller/platformHealth.controller.js"
 import { createParcelSlab, getParcelSlabs, updateParcelSlab, deleteParcelSlab } from "../controller/parcelSlab.controller.js"
@@ -26,6 +26,7 @@ adminRouter.get("/recent-rides", isAdmin, getRecentRides)
 adminRouter.get("/popular-routes", isAdmin, getPopularRoutes)
 adminRouter.get("/driver-stats" , isAdmin, getDriverStats)
 adminRouter.get("/revenue-analytics" , isAdmin, getRevenueAnalytics)
+adminRouter.get("/revenue-management", isAdmin, getRevenueManagement)
 adminRouter.get("/performance-metrics" , isAdmin, getPerformanceMetrics)
 adminRouter.get("/get-all-rides", isAdmin, handleGetAllRides)
 adminRouter.get("/get-all-parcels", isAdmin, handleGetAllParcels)

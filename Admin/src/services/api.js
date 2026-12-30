@@ -24,6 +24,7 @@ export const api = {
     popularRoutes: base_Url + "/admin/popular-routes",
     driverStats: base_Url + "/admin/driver-stats",
     revenueAnalytics: base_Url + "/admin/revenue-analytics",
+    revenueManagement: base_Url + "/admin/revenue-management",
     performanceMetrics: base_Url + "/admin/performance-metrics",
     getAllRides: base_Url + "/admin/get-all-rides",
     getAllParcels: base_Url + "/admin/get-all-parcels",

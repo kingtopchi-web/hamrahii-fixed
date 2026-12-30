@@ -212,7 +212,8 @@ export const handleLogOut = async (req, res, next) => {
 
 export const handleGetAllUserWithPagination = async (req, res, next) => {
   try {
-    const { query, isVerified, page = 1, limit = 20 } = req.body;
+    const { query, isVerified, page = 1, limit = 20, sortOrder = "desc" } = req.body;
+    const sortDir = String(sortOrder || req.query?.sortOrder || "desc").toLowerCase() === "asc" ? 1 : -1;
 
     const filters = {};
 
@@ -282,7 +283,7 @@ export const handleGetAllUserWithPagination = async (req, res, next) => {
         .select("-password")
         .skip(skip)
         .limit(Number(limit))
-        .sort({ createdAt: -1 }),
+        .sort({ createdAt: sortDir }),
 
       userModel.countDocuments(finalQuery),
       userModel.countDocuments({ role: "user", isVerified: { $in: ["verified", true] } }),
@@ -1757,6 +1758,166 @@ export const handleAdminAddWalletMoney = async (req, res, next) => {
       newBalance: updatedUser.virtualMoney?.balance ?? newBalance,
       transaction,
       user: updatedUser,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// Separate Ride Sharing & Parcel Revenue Management
+export const getRevenueManagement = async (req, res, next) => {
+  try {
+    const range = String(req.query?.range || "all").toLowerCase();
+    let startDate = null;
+    if (range === "7d") startDate = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+    else if (range === "30d") startDate = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+    else if (range === "90d") startDate = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000);
+
+    const dateFilter = startDate ? { createdAt: { $gte: startDate } } : {};
+
+    const [rides, parcels] = await Promise.all([
+      Ride.find(dateFilter)
+        .populate("driver", "firstName lastName name email phone")
+        .sort({ createdAt: -1 })
+        .lean(),
+      parcelModel
+        .find(dateFilter)
+        .populate("sender", "firstName lastName name email phone")
+        .populate("driver", "firstName lastName name email phone")
+        .sort({ createdAt: -1 })
+        .lean(),
+    ]);
+
+    // 1. Ride Sharing Revenue breakdown
+    let rideCreationFees = 0;
+    let ridePassengerGross = 0;
+    let rideBookedSeats = 0;
+    let rideCancelledCount = 0;
+    let rideCompletedCount = 0;
+
+    const rideRows = rides.map((r) => {
+      const fee = Number(r.creationFee ?? r.commission ?? r.platformFee ?? 0);
+      const validPassengers = (r.passengers || []).filter((p) =>
+        ["accepted", "completed"].includes(String(p.status || "").toLowerCase())
+      );
+      const seatsBooked = validPassengers.reduce((sum, p) => sum + Number(p.seatsBooked || 1), 0);
+      const passengerGross = seatsBooked * Number(r.pricePerSeat || 0);
+      const totalValue = fee + passengerGross;
+
+      if (r.status === "cancelled") {
+        rideCancelledCount += 1;
+      } else {
+        rideCreationFees += fee;
+        ridePassengerGross += passengerGross;
+        rideBookedSeats += seatsBooked;
+        if (r.status === "completed") rideCompletedCount += 1;
+      }
+
+      return {
+        _id: r._id,
+        createdAt: r.createdAt,
+        departureDate: r.departureDate,
+        status: r.status || "scheduled",
+        fromCity: r.from?.city || "—",
+        toCity: r.to?.city || "—",
+        driverName:
+          r.driver?.name ||
+          `${r.driver?.firstName || ""} ${r.driver?.lastName || ""}`.trim() ||
+          "Driver",
+        driverPhone: r.driver?.phone || "",
+        pricePerSeat: Number(r.pricePerSeat || 0),
+        seatsBooked,
+        totalSeats: Number(r.totalSeats || 0),
+        platformFee: Math.round(fee * 100) / 100,
+        passengerGross: Math.round(passengerGross * 100) / 100,
+        totalValue: Math.round(totalValue * 100) / 100,
+      };
+    });
+
+    // 2. Parcel Delivery Revenue breakdown
+    let parcelGrossValue = 0;
+    let parcelPaidRevenue = 0;
+    let parcelPendingRevenue = 0;
+    let parcelCommission = 0;
+    let parcelDeliveredCount = 0;
+    let parcelCancelledCount = 0;
+
+    const parcelRows = parcels.map((p) => {
+      const amount = Number(p.amount ?? p.fareDetails?.finalFare ?? 0);
+      const commission = Number(p.commission ?? p.platformFee ?? 0);
+      const driverPayout = Math.max(0, amount - commission);
+      const isCancelled = p.status === "CANCELLED" || p.status === "REJECTED";
+      const isDelivered = p.status === "DELIVERED" || p.status === "COMPLETED";
+
+      if (isCancelled) {
+        parcelCancelledCount += 1;
+      } else {
+        parcelGrossValue += amount;
+        parcelCommission += commission;
+        if (isDelivered) parcelDeliveredCount += 1;
+        if (p.paymentStatus === "PAID") parcelPaidRevenue += amount;
+        else parcelPendingRevenue += amount;
+      }
+
+      return {
+        _id: p._id,
+        createdAt: p.createdAt,
+        status: p.status || "REQUESTED",
+        fromCity: p.pickup?.city || "—",
+        toCity: p.dropoff?.city || "—",
+        vehicleType: p.fareDetails?.vehicleType || p.vehicleType || "—",
+        senderName:
+          p.sender?.name ||
+          `${p.sender?.firstName || ""} ${p.sender?.lastName || ""}`.trim() ||
+          "Sender",
+        senderPhone: p.sender?.phone || "",
+        driverName: p.driver
+          ? p.driver?.name ||
+            `${p.driver?.firstName || ""} ${p.driver?.lastName || ""}`.trim() ||
+            "Driver"
+          : "Unassigned",
+        driverPhone: p.driver?.phone || "",
+        paymentMethod: p.paymentMethod || "ONLINE",
+        paymentStatus: p.paymentStatus || "PAYMENT_PENDING",
+        amount: Math.round(amount * 100) / 100,
+        commission: Math.round(commission * 100) / 100,
+        driverPayout: Math.round(driverPayout * 100) / 100,
+      };
+    });
+
+    const rideshareSummary = {
+      totalRides: rides.length,
+      completedRides: rideCompletedCount,
+      cancelledRides: rideCancelledCount,
+      bookedSeats: rideBookedSeats,
+      platformFee: Math.round(rideCreationFees * 100) / 100,
+      passengerGross: Math.round(ridePassengerGross * 100) / 100,
+      totalRevenue: Math.round((rideCreationFees + ridePassengerGross) * 100) / 100,
+    };
+
+    const parcelSummary = {
+      totalParcels: parcels.length,
+      deliveredParcels: parcelDeliveredCount,
+      cancelledParcels: parcelCancelledCount,
+      grossValue: Math.round(parcelGrossValue * 100) / 100,
+      paidRevenue: Math.round(parcelPaidRevenue * 100) / 100,
+      pendingRevenue: Math.round(parcelPendingRevenue * 100) / 100,
+      platformFee: Math.round(parcelCommission * 100) / 100,
+      driverPayout: Math.round(Math.max(0, parcelGrossValue - parcelCommission) * 100) / 100,
+    };
+
+    const combined = {
+      grossVolume: Math.round((rideshareSummary.totalRevenue + parcelSummary.grossValue) * 100) / 100,
+      totalPlatformFee: Math.round((rideshareSummary.platformFee + parcelSummary.platformFee) * 100) / 100,
+      totalOrders: rideshareSummary.totalRides + parcelSummary.totalParcels,
+    };
+
+    return res.status(200).json({
+      success: true,
+      range,
+      combined,
+      rideshare: { summary: rideshareSummary, rows: rideRows },
+      parcel: { summary: parcelSummary, rows: parcelRows },
     });
   } catch (error) {
     next(error);

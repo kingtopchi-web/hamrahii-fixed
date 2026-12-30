@@ -147,23 +147,29 @@ const KycVerification = () => {
     }
 
     return (
-        <div className="max-w-2xl mx-auto p-4 sm:p-6 my-6 bg-white rounded-3xl shadow-sm border border-gray-100">
+        <div className="w-full p-5 sm:p-7">
             {/* Header */}
-            <div className="flex items-center justify-between mb-6 pb-6 border-b border-gray-100">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 pb-4 border-b border-gray-100">
                 <div className="flex items-center gap-3">
-                    <div className="p-3 bg-red-50 text-[#E10600] rounded-2xl">
-                        <Shield size={26} />
+                    <div className="p-2.5 bg-red-50 text-[#E10600] rounded-xl shrink-0">
+                        <Shield size={22} />
                     </div>
                     <div>
-                        <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Identity Verification (KYC)</h1>
-                        <p className="text-xs sm:text-sm text-gray-500">Government ID verification for trusted travel</p>
+                        <h1 className="text-lg sm:text-xl font-bold text-gray-900 leading-tight">Identity Verification (KYC)</h1>
+                        <p className="text-xs text-gray-500">Government ID verification for trusted travel</p>
                     </div>
                 </div>
+                {status === 'VERIFIED' && (
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-xs font-bold rounded-lg uppercase tracking-wide w-fit">
+                        <CheckCircle size={14} />
+                        Verified by Admin
+                    </span>
+                )}
                 {status === 'PENDING' && (
                     <button
                         onClick={() => fetchStatus(true)}
                         disabled={refreshing}
-                        className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-xl transition"
+                        className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-lg transition cursor-pointer w-fit"
                     >
                         <RefreshCw size={14} className={refreshing ? "animate-spin" : ""} />
                         <span>Refresh</span>
@@ -172,59 +178,142 @@ const KycVerification = () => {
             </div>
 
             {/* STATUS: VERIFIED */}
-            {status === 'VERIFIED' && (
-                <div className="text-center py-8">
-                    <div className="w-20 h-20 bg-green-50 text-green-600 rounded-full flex items-center justify-center mx-auto mb-4">
-                        <CheckCircle size={48} />
-                    </div>
-                    <span className="inline-block px-3 py-1 bg-green-100 text-green-800 text-xs font-bold rounded-full mb-3 uppercase tracking-wider">
-                        Verified by Admin
-                    </span>
-                    <h2 className="text-2xl font-bold text-gray-900 mb-2">KYC Verified Successfully</h2>
-                    <p className="text-gray-600 text-sm mb-6 max-w-md mx-auto">
-                        Aapki identity verification complete ho chuki hai. Aap Hamrahii ki sabhi services (Rides, Offer Ride, Parcel) bina kisi rukawat ke use kar sakte hain.
-                    </p>
-
-                    <div className="bg-gray-50 rounded-2xl p-4 max-w-md mx-auto text-left space-y-2 border border-gray-200 text-xs sm:text-sm mb-6">
-                        <div className="flex justify-between">
-                            <span className="text-gray-500 font-medium">Document:</span>
-                            <span className="font-semibold text-gray-800">{kycData?.documentType || "Aadhaar Card"}</span>
+            {status === 'VERIFIED' && (() => {
+                const resolveDocUrl = (url) => {
+                    if (!url) return null;
+                    if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('data:')) return url;
+                    return `${import.meta.env.VITE_ASSETS_URL || ''}${url.startsWith('/') ? '' : '/'}${url}`;
+                };
+                const frontUrl = resolveDocUrl(kycData?.frontImage);
+                const backUrl = resolveDocUrl(kycData?.backImage);
+                return (
+                <div className="space-y-5">
+                    {/* Verified Status Banner */}
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-emerald-50/70 border border-emerald-200/70 rounded-xl p-4 sm:p-5">
+                        <div className="flex items-center gap-3.5">
+                            <div className="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-xl flex items-center justify-center shrink-0">
+                                <CheckCircle size={26} />
+                            </div>
+                            <div>
+                                <h2 className="text-base sm:text-lg font-bold text-gray-900">KYC Verified Successfully</h2>
+                                <p className="text-xs sm:text-sm text-gray-600 mt-0.5">
+                                    Aapki identity verification complete hai. Rides, Offer Ride aur Parcel services enabled hain.
+                                </p>
+                            </div>
                         </div>
-                        {kycData?.fullName && (
-                            <div className="flex justify-between">
-                                <span className="text-gray-500 font-medium">Verified Name:</span>
-                                <span className="font-semibold text-gray-800">{kycData.fullName}</span>
-                            </div>
-                        )}
-                        {kycData?.documentNumber && (
-                            <div className="flex justify-between">
-                                <span className="text-gray-500 font-medium">Document Number:</span>
-                                <span className="font-semibold text-gray-800">
-                                    **** **** {kycData.documentNumber.slice(-4)}
-                                </span>
-                            </div>
-                        )}
-                        {kycData?.verifiedAt && (
-                            <div className="flex justify-between">
-                                <span className="text-gray-500 font-medium">Verified On:</span>
-                                <span className="font-semibold text-gray-800">
-                                    {new Date(kycData.verifiedAt).toLocaleDateString()}
-                                </span>
-                            </div>
-                        )}
+                        <button
+                            onClick={() => navigate('/')}
+                            className="px-5 py-2.5 bg-[#E10600] text-white text-xs sm:text-sm font-bold rounded-lg shadow-sm hover:bg-[#c00500] transition cursor-pointer whitespace-nowrap shrink-0"
+                        >
+                            Explore Services
+                        </button>
                     </div>
 
-                    <button
-                        onClick={() => navigate('/')}
-                        className="px-8 py-3 bg-[#E10600] text-white font-bold rounded-xl shadow-lg hover:bg-[#c00500] transition"
-                    >
-                        Explore Services
-                    </button>
+                    {/* 2-Column Details + Uploaded Documents */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
+                        {/* Details */}
+                        <div className="bg-gray-50/80 rounded-xl p-4 sm:p-5 border border-gray-200/80 space-y-3">
+                            <h3 className="text-xs font-bold text-gray-500 uppercase tracking-wider pb-2 border-b border-gray-200/70">
+                                Verification Details
+                            </h3>
+                            <div className="space-y-2.5 text-xs sm:text-sm">
+                                <div className="flex items-center justify-between gap-3">
+                                    <span className="text-gray-500 font-medium">Document</span>
+                                    <span className="font-semibold text-gray-900">{kycData?.documentType || "Aadhaar Card"}</span>
+                                </div>
+                                {kycData?.fullName && (
+                                    <div className="flex items-center justify-between gap-3">
+                                        <span className="text-gray-500 font-medium">Verified Name</span>
+                                        <span className="font-semibold text-gray-900">{kycData.fullName}</span>
+                                    </div>
+                                )}
+                                {kycData?.documentNumber && (
+                                    <div className="flex items-center justify-between gap-3">
+                                        <span className="text-gray-500 font-medium">Document Number</span>
+                                        <span className="font-semibold text-gray-900 font-mono">
+                                            **** **** {kycData.documentNumber.slice(-4)}
+                                        </span>
+                                    </div>
+                                )}
+                                {kycData?.verifiedAt && (
+                                    <div className="flex items-center justify-between gap-3">
+                                        <span className="text-gray-500 font-medium">Verified On</span>
+                                        <span className="font-semibold text-gray-900">
+                                            {new Date(kycData.verifiedAt).toLocaleDateString()}
+                                        </span>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+
+                        {/* Uploaded Documents */}
+                        <div className="bg-gray-50/80 rounded-xl p-4 sm:p-5 border border-gray-200/80 space-y-3">
+                            <h3 className="text-xs font-bold text-gray-500 uppercase tracking-wider pb-2 border-b border-gray-200/70">
+                                Uploaded Documents
+                            </h3>
+                            {frontUrl || backUrl ? (
+                                <div className="grid grid-cols-2 gap-3">
+                                    {frontUrl && (
+                                        <a
+                                            href={frontUrl}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="block rounded-lg overflow-hidden border border-gray-200 bg-white hover:border-[#E10600] transition"
+                                        >
+                                            <div className="px-2.5 py-1.5 bg-white border-b border-gray-100 flex items-center justify-between text-[11px] font-semibold text-gray-700">
+                                                <span>Front Side</span>
+                                                <Eye size={12} className="text-gray-400" />
+                                            </div>
+                                            <img
+                                                src={frontUrl}
+                                                alt="Document Front"
+                                                className="w-full h-28 object-cover bg-gray-100"
+                                                onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                                            />
+                                        </a>
+                                    )}
+                                    {backUrl && (
+                                        <a
+                                            href={backUrl}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="block rounded-lg overflow-hidden border border-gray-200 bg-white hover:border-[#E10600] transition"
+                                        >
+                                            <div className="px-2.5 py-1.5 bg-white border-b border-gray-100 flex items-center justify-between text-[11px] font-semibold text-gray-700">
+                                                <span>Back Side</span>
+                                                <Eye size={12} className="text-gray-400" />
+                                            </div>
+                                            <img
+                                                src={backUrl}
+                                                alt="Document Back"
+                                                className="w-full h-28 object-cover bg-gray-100"
+                                                onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                                            />
+                                        </a>
+                                    )}
+                                </div>
+                            ) : (
+                                <div className="rounded-lg border border-dashed border-gray-300 bg-white py-8 px-4 text-center text-xs text-gray-500">
+                                    <FileText className="w-5 h-5 mx-auto mb-1.5 text-gray-400" />
+                                    No document image uploaded for this account.
+                                </div>
+                            )}
+                        </div>
+                    </div>
                 </div>
-            )}
+                );
+            })()}
 
             {/* STATUS: PENDING */}
-            {status === 'PENDING' && (
+            {status === 'PENDING' && (() => {
+                const resolveDocUrl = (url) => {
+                    if (!url) return null;
+                    if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('data:')) return url;
+                    return `${import.meta.env.VITE_ASSETS_URL || ''}${url.startsWith('/') ? '' : '/'}${url}`;
+                };
+                const frontUrl = resolveDocUrl(kycData?.frontImage);
+                const backUrl = resolveDocUrl(kycData?.backImage);
+                return (
                 <div className="py-6">
                     <div className="text-center mb-6">
                         <div className="w-20 h-20 bg-amber-50 text-amber-500 rounded-full flex items-center justify-center mx-auto mb-4 animate-pulse">
@@ -268,6 +357,59 @@ const KycVerification = () => {
                         </div>
                     </div>
 
+                    <div className="max-w-lg mx-auto mb-6">
+                        <h3 className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3 text-center">
+                            Uploaded Documents
+                        </h3>
+                        {frontUrl || backUrl ? (
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                {frontUrl && (
+                                    <a
+                                        href={frontUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="block rounded-xl overflow-hidden border border-amber-200 bg-white hover:border-[#E10600] transition"
+                                    >
+                                        <div className="px-3 py-1.5 bg-amber-50/70 border-b border-amber-100 flex items-center justify-between text-xs font-semibold text-gray-700">
+                                            <span>Front Side</span>
+                                            <Eye size={13} className="text-gray-400" />
+                                        </div>
+                                        <img
+                                            src={frontUrl}
+                                            alt="Document Front"
+                                            className="w-full h-36 object-cover bg-gray-100"
+                                            onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                                        />
+                                    </a>
+                                )}
+                                {backUrl && (
+                                    <a
+                                        href={backUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="block rounded-xl overflow-hidden border border-amber-200 bg-white hover:border-[#E10600] transition"
+                                    >
+                                        <div className="px-3 py-1.5 bg-amber-50/70 border-b border-amber-100 flex items-center justify-between text-xs font-semibold text-gray-700">
+                                            <span>Back Side</span>
+                                            <Eye size={13} className="text-gray-400" />
+                                        </div>
+                                        <img
+                                            src={backUrl}
+                                            alt="Document Back"
+                                            className="w-full h-36 object-cover bg-gray-100"
+                                            onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                                        />
+                                    </a>
+                                )}
+                            </div>
+                        ) : (
+                            <div className="rounded-xl border border-dashed border-gray-300 bg-gray-50 py-5 px-4 text-center text-xs text-gray-500">
+                                <FileText className="w-5 h-5 mx-auto mb-1.5 text-gray-400" />
+                                No document image uploaded for this account.
+                            </div>
+                        )}
+                    </div>
+
                     <div className="text-center">
                         <p className="text-xs text-gray-400 mb-4">
                             Verification aamtaur par kuch hi ghanton me complete ho jaati hai.
@@ -275,14 +417,15 @@ const KycVerification = () => {
                         <button
                             onClick={() => fetchStatus(true)}
                             disabled={refreshing}
-                            className="px-6 py-2.5 bg-gray-900 text-white font-medium rounded-xl hover:bg-black transition text-sm inline-flex items-center gap-2"
+                            className="px-6 py-2.5 bg-gray-900 text-white font-medium rounded-xl hover:bg-black transition text-sm inline-flex items-center gap-2 cursor-pointer"
                         >
                             <RefreshCw size={16} className={refreshing ? "animate-spin" : ""} />
                             <span>Check Approval Status</span>
                         </button>
                     </div>
                 </div>
-            )}
+                );
+            })()}
 
             {/* STATUS: NOT_SUBMITTED or REJECTED */}
             {(status === 'NOT_SUBMITTED' || status === 'REJECTED') && (

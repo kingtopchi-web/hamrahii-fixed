@@ -80,6 +80,7 @@ const Admin = () => {
       title: "OVERVIEW",
       items: [
         { path: '/admin', icon: <LayoutDashboard size={18} />, label: 'Dashboard' },
+        { path: '/admin/revenue', icon: <IndianRupee size={18} />, label: 'Revenue' },
         { path: '/admin/analytics', icon: <BarChart3 size={18} />, label: 'Platform Health' },
       ]
     },

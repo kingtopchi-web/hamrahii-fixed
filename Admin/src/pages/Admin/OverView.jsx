@@ -3,7 +3,7 @@ import {
   Car,
   Users,
   Calendar,
-  DollarSign,
+  IndianRupee,
   MapPin,
   TrendingUp,
   TrendingDown,
@@ -1101,7 +1101,7 @@ const Dashboard = () => {
       },
       {
         label: "Revenue Report",
-        icon: DollarSign,
+        icon: IndianRupee,
         action: () => exportData("revenue"),
         description: "Revenue analytics data",
       },
@@ -1185,7 +1185,7 @@ const Dashboard = () => {
           </div>
 
           <button
-            onClick={() => navigate("/admin/analytics")}
+            onClick={() => navigate("/admin/revenue")}
             className="w-full flex items-center justify-between p-4 rounded-2xl border border-[#E2E8F0]/80 bg-[#F8FAFC]/50 hover:bg-[#FEF2F2]/40 hover:border-[#FCA5A5] transition-all duration-200 group cursor-pointer"
           >
             <div className="flex items-center gap-3.5">
@@ -1194,9 +1194,9 @@ const Dashboard = () => {
               </div>
               <div className="text-left">
                 <div className="text-sm font-bold text-[#0F172A] group-hover:text-[#EF4444] transition-colors">
-                  View Analytics
+                  Revenue Management
                 </div>
-                <div className="text-xs text-[#64748B]">Deeper business metrics</div>
+                <div className="text-xs text-[#64748B]">Ride Share &amp; Parcel revenue</div>
               </div>
             </div>
             <ChevronRight className="w-4 h-4 text-[#94A3B8] group-hover:text-[#EF4444] transition-colors" />
@@ -1394,23 +1394,23 @@ const Dashboard = () => {
           <StatCard
             title="Total Revenue"
             value={dashboardData.overview.totalRevenue}
-            icon={DollarSign}
+            icon={IndianRupee}
             change={15.8}
             changeType="positive"
             loading={statsLoading}
             description={`₹${dashboardData.overview.todayRevenue?.toLocaleString() || "0"} today`}
             colorScheme="purple"
-            onClick={() => navigate("/admin/analytics")}
+            onClick={() => navigate("/admin/revenue")}
           />
         </div>
 
         {/* Second Row Stats - More API 1 Data */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
           <div
-            onClick={() => navigate("/admin/analytics")}
+            onClick={() => navigate("/admin/rides")}
             role="button"
             tabIndex={0}
-            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") navigate("/admin/analytics"); }}
+            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") navigate("/admin/rides"); }}
             className="bg-[#FFFFFF] rounded-2xl p-5 shadow-card-subtle border border-[#E2E8F0] hover:border-emerald-200 hover:shadow-card-hover transition-all cursor-pointer"
           >
             <div className="flex items-center gap-3.5">
@@ -1497,7 +1497,7 @@ const Dashboard = () => {
         </div>
 
         {/* Main Content Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+        <div id="revenue-analytics-chart" className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
           <div className="lg:col-span-2">
             <RevenueChart />
           </div>
