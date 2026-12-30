@@ -540,6 +540,9 @@ const GoogleLogin = () => {
                 console.log(res, " this is response of google registration")
 
                 if (res.data.success) {
+                    if (res.data.token) {
+                        localStorage.setItem("userToken", res.data.token);
+                    }
                     clearUserSessionDrafts();
                     dispatch(setUserDetails(res?.data?.data))
                     toast.success(res?.data?.message || "User registered successfully")
@@ -564,6 +567,9 @@ const GoogleLogin = () => {
                 })
                 console.log(response, "this is response of google signin")
                 if (response?.data?.success) {
+                    if (response.data.token) {
+                        localStorage.setItem("userToken", response.data.token);
+                    }
                     clearUserSessionDrafts();
                     dispatch(setUserDetails(response?.data?.user))
                     toast.success(response?.data?.message || "User logged in successfully")

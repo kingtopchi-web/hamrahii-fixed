@@ -350,6 +350,7 @@ const Navbar = () => {
     if (e) e.stopPropagation();
     try {
       clearUserSessionDrafts();
+      localStorage.removeItem("userToken");
       const res = await Axios.get(api.user.logOut);
       if (res?.data?.success) {
         dispatch(clearUserDetails());
@@ -1275,7 +1276,7 @@ const Navbar = () => {
       </AnimatePresence>
 
       {/* Spacers for fixed top navbar */}
-      <div className="hidden md:block h-20"></div>
+      <div className="hidden md:block h-[88px]"></div>
       <div className="md:hidden h-14 mb-1"></div>
     </>
   );

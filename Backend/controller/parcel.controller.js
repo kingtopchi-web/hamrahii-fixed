@@ -519,6 +519,10 @@ export const handleAcceptParcel = async (req, res) => {
       return res.status(404).json({ success: false, message: "Parcel not found" });
     }
 
+    if (parcel.sender?.toString() === riderId?.toString()) {
+      return res.status(400).json({ success: false, message: "You cannot accept your own parcel delivery request." });
+    }
+
     if (parcel.status === "CANCELLED") {
       return res.status(400).json({ success: false, message: "This parcel has been cancelled by the sender and is no longer available." });
     }
@@ -617,10 +621,11 @@ export const handleGetParcelRequests = async (req, res) => {
       });
     }
 
-    // 1. Find all open parcels looking for a rider
+    // 1. Find all open parcels looking for a rider (excluding sender's own parcels)
     const openParcels = await parcelModel.find({
       status: { $in: ["REQUESTED", "SEARCHING_RIDER"] },
-      driver: null
+      driver: null,
+      sender: { $ne: riderId }
     }).sort({ createdAt: -1 });
 
     // 2. Exclude parcels that this rider has already rejected or responded to

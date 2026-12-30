@@ -212,13 +212,13 @@ const ParcelDelivery = () => {
           </button>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:h-[calc(100vh-5.5rem)]">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <UserSidebar
             mobileMenuOpen={mobileMenuOpen}
             setMobileMenuOpen={setMobileMenuOpen}
           />
 
-          <main className="lg:col-span-9 space-y-6 lg:h-full lg:overflow-y-auto hide-scrollbar pb-16 lg:pb-6 lg:px-0 px-4">
+          <main className="lg:col-span-9 space-y-6 pb-8 lg:px-0 px-4">
             <div className="bg-[var(--bg-surface)] rounded-2xl border border-[var(--border-subtle)]/50 shadow-sm p-6 lg:p-8 min-h-[500px]">
               {/* Header */}
               <div className="mb-6 pb-5 border-b border-[var(--border-subtle)] space-y-4">

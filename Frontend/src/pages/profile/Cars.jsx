@@ -556,32 +556,37 @@ const Cars = () => {
 
       {/* Car Details Modal - Responsive */}
       {selectedCar && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-3 sm:p-4 z-50">
+        <div
+          className="fixed inset-0 bg-black/60 backdrop-blur-[2px] flex items-center justify-center p-4 z-[1200]"
+          onClick={() => setSelectedCar(null)}
+        >
           <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
+            initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="bg-[#FFFFFF] rounded-xl sm:rounded-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden hide-scrollbar"
+            onClick={(e) => e.stopPropagation()}
+            className="bg-[#FFFFFF] rounded-xl sm:rounded-2xl w-full max-w-4xl max-h-[88vh] flex flex-col overflow-hidden shadow-2xl border border-gray-200"
           >
-            <div className="p-4 sm:p-6 border-b border-[var(--border-subtle)]">
-              <div className="flex items-center justify-between">
+            <div className="p-4 sm:p-5 border-b border-[var(--border-subtle)] shrink-0 bg-white">
+              <div className="flex items-center justify-between gap-3">
                 <h2 className="text-lg sm:text-xl md:text-2xl font-bold text-[#111111] truncate">
                   {selectedCar.brand} {selectedCar.model}
                 </h2>
                 <button
                   onClick={() => setSelectedCar(null)}
-                  className="p-1 sm:p-2 hover:bg-[#F7F7F7] rounded-lg transition-colors"
+                  className="p-1.5 hover:bg-[#F7F7F7] rounded-lg transition-colors cursor-pointer shrink-0"
+                  aria-label="Close modal"
                 >
                   <XCircle className="w-5 h-5 sm:w-6 sm:h-6 text-[#555555]" />
                 </button>
               </div>
             </div>
 
-            <div className="overflow-y-auto max-h-[60vh] sm:max-h-[70vh] p-3 sm:p-4 md:p-6 hide-scrollbar">
+            <div className="overflow-y-auto flex-1 p-4 sm:p-6">
               {/* Car Images Gallery */}
               {selectedCar.images && selectedCar.images.length > 0 && (
                 <div className="mb-6 sm:mb-8">
                   <h3 className="text-base sm:text-lg font-semibold text-[#111111] mb-3 sm:mb-4">
-                   vehicle Images
+                    Vehicle Images
                   </h3>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-4">
                     {selectedCar.images.slice(0, 6).map((img, idx) => (

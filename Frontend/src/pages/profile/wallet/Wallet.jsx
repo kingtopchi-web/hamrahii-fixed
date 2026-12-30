@@ -25,6 +25,8 @@ import {
   Smartphone,
   Receipt,
   Sparkles,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import AddMoneyModal from "./AddMoneyModal";
 import { toast } from "react-toastify";
@@ -39,6 +41,9 @@ const WalletPage = () => {
   const [error, setError] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
   const [transactions, setTransactions] = useState([]);
+  const [txFilter, setTxFilter] = useState("all"); // "all" | "credit" | "debit"
+  const [currentPage, setCurrentPage] = useState(1);
+  const TX_PER_PAGE = 5;
   const [virtualTransactions, setVirtualTransactions] = useState([]);
   const [virtualBalance, setVirtualBalance] = useState(0);
   const [showVirtualBalance, setShowVirtualBalance] = useState(true);
@@ -347,93 +352,85 @@ const WalletPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50/50 p-4 md:p-8">
+    <div className="bg-gray-50/40 p-4 md:p-5">
       <div className="max-w-7xl mx-auto">
         {/* Header with Wallet Summary */}
-        <div className="mb-6 md:mb-8">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
-            <div>
-              <div className="flex items-center gap-3 mb-2">
-                <div className="p-2.5 bg-red-50 text-[#E10600] border border-red-100 rounded-2xl shadow-sm">
-                  <Wallet className="w-6 h-6 md:w-7 md:h-7" />
-                </div>
-                <div>
-                  <h1 className="text-2xl md:text-3xl font-extrabold text-[#111111]">
-                    My Wallet
-                  </h1>
-                  <p className="text-[#555555] text-sm">
-                    Manage your balance, ride payments & transactions
-                  </p>
-                </div>
+        <div className="mb-4">
+          <div className="flex items-center justify-between gap-3 mb-4">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="p-2 bg-red-50 text-[#E10600] border border-red-100 rounded-xl shadow-xs shrink-0">
+                <Wallet className="w-5 h-5" />
+              </div>
+              <div className="min-w-0">
+                <h1 className="text-xl md:text-2xl font-extrabold text-[#111111] leading-tight truncate">
+                  My Wallet
+                </h1>
+                <p className="text-[#555555] text-xs truncate">
+                  Manage your balance, ride payments & transactions
+                </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-3">
-              <button
-                onClick={handleRefresh}
-                disabled={refreshing}
-                className="p-3 bg-[var(--bg-surface)] hover:bg-gray-50 rounded-2xl border border-[var(--border-subtle)] shadow-sm hover:shadow transition-all disabled:opacity-50"
-                title="Refresh Wallet"
-              >
-                <RefreshCw
-                  className={`w-5 h-5 text-gray-600 ${refreshing ? "animate-spin text-[#E10600]" : ""}`}
-                />
-              </button>
-            </div>
+            <button
+              onClick={handleRefresh}
+              disabled={refreshing}
+              className="p-2 bg-[var(--bg-surface)] hover:bg-gray-50 rounded-xl border border-[var(--border-subtle)] shadow-xs hover:shadow transition-all disabled:opacity-50 cursor-pointer shrink-0"
+              title="Refresh Wallet"
+            >
+              <RefreshCw
+                className={`w-4 h-4 text-gray-600 ${refreshing ? "animate-spin text-[#E10600]" : ""}`}
+              />
+            </button>
           </div>
 
           {/* Main Wallet Balance Card (Carbon & Brand Red Aesthetic) */}
           <motion.div
-            initial={{ opacity: 0, y: -20 }}
+            initial={{ opacity: 0, y: -12 }}
             animate={{ opacity: 1, y: 0 }}
-            className="relative bg-gradient-to-br from-[#1c1c1e] via-[#141414] to-[#0a0a0a] rounded-3xl shadow-card-hover overflow-hidden mb-6 border border-gray-800"
+            className="relative bg-gradient-to-br from-[#1c1c1e] via-[#141414] to-[#0a0a0a] rounded-2xl shadow-md overflow-hidden mb-4 border border-gray-800"
           >
             {/* Ambient Red Glow */}
-            <div className="absolute -top-24 -right-24 w-64 h-64 bg-[#E10600]/20 rounded-full blur-3xl pointer-events-none" />
-            <div className="absolute -bottom-24 -left-24 w-64 h-64 bg-orange-600/10 rounded-full blur-3xl pointer-events-none" />
+            <div className="absolute -top-20 -right-20 w-52 h-52 bg-[#E10600]/20 rounded-full blur-3xl pointer-events-none" />
+            <div className="absolute -bottom-20 -left-20 w-52 h-52 bg-orange-600/10 rounded-full blur-3xl pointer-events-none" />
 
-            <div className="p-6 md:p-8 text-white relative z-10">
-              <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-                <div className="flex-1">
-                  <div className="flex items-center gap-3 mb-4">
-                    <div>
-                      <p className="text-gray-400 text-xs font-bold uppercase tracking-wider mb-1">
-                        Available Balance
-                      </p>
-                      <h2 className="text-4xl md:text-5xl font-extrabold tracking-tight text-white">
-                        {formatCurrency(totalAvailableBalance)}
-                      </h2>
-                    </div>
-                  </div>
+            <div className="p-4 sm:p-5 text-white relative z-10">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div className="flex-1 min-w-0">
+                  <p className="text-gray-400 text-[11px] font-bold uppercase tracking-wider mb-0.5">
+                    Available Balance
+                  </p>
+                  <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+                    {formatCurrency(totalAvailableBalance)}
+                  </h2>
 
-                  <div className="flex flex-wrap items-center gap-4 mt-6">
-                    <div className="flex items-center gap-2 bg-[var(--bg-surface)]/5 border border-white/10 px-3 py-1.5 rounded-xl">
-                      <ArrowUp className="w-4 h-4 text-emerald-400" />
-                      <span className="text-xs text-gray-300 font-medium">
+                  <div className="flex flex-wrap items-center gap-2 mt-3">
+                    <div className="inline-flex items-center gap-1.5 bg-white/5 border border-white/10 px-2.5 py-1 rounded-lg">
+                      <ArrowUp className="w-3.5 h-3.5 text-emerald-400" />
+                      <span className="text-[11px] text-gray-300 font-medium">
                         Credits: <strong className="text-emerald-400">{formatCurrency(stats.totalCredits)}</strong>
                       </span>
                     </div>
-                    <div className="flex items-center gap-2 bg-[var(--bg-surface)]/5 border border-white/10 px-3 py-1.5 rounded-xl">
-                      <ArrowDown className="w-4 h-4 text-red-400" />
-                      <span className="text-xs text-gray-300 font-medium">
+                    <div className="inline-flex items-center gap-1.5 bg-white/5 border border-white/10 px-2.5 py-1 rounded-lg">
+                      <ArrowDown className="w-3.5 h-3.5 text-red-400" />
+                      <span className="text-[11px] text-gray-300 font-medium">
                         Debits: <strong className="text-red-400">{formatCurrency(stats.totalDebits)}</strong>
                       </span>
                     </div>
-                    <div className="flex items-center gap-2 bg-[var(--bg-surface)]/5 border border-white/10 px-3 py-1.5 rounded-xl">
-                      <History className="w-4 h-4 text-gray-400" />
-                      <span className="text-xs text-gray-300 font-medium">
+                    <div className="inline-flex items-center gap-1.5 bg-white/5 border border-white/10 px-2.5 py-1 rounded-lg">
+                      <History className="w-3.5 h-3.5 text-gray-400" />
+                      <span className="text-[11px] text-gray-300 font-medium">
                         {stats.totalTransactions} transactions
                       </span>
                     </div>
                   </div>
                 </div>
 
-                <div className="md:w-48 shrink-0">
+                <div className="sm:w-40 shrink-0">
                   <button
                     onClick={() => setOpenModal(true)}
-                    className="w-full bg-[#E10600] hover:bg-[#C70500] text-white font-bold py-3.5 px-5 rounded-2xl transition-all duration-200 flex items-center justify-center gap-2 shadow-md hover:shadow-red-glow"
+                    className="w-full bg-[#E10600] hover:bg-[#C70500] text-white font-bold py-2.5 px-4 rounded-xl text-sm transition-all duration-200 flex items-center justify-center gap-1.5 shadow-md hover:shadow-red-glow cursor-pointer whitespace-nowrap"
                   >
-                    <Plus className="w-5 h-5" />
+                    <Plus className="w-4 h-4" />
                     Add Money
                   </button>
                 </div>
@@ -507,82 +504,81 @@ const WalletPage = () => {
           )}
 
           {/* Quick Stats Cards */}
-          {/* Quick Stats Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
             <motion.div
-              initial={{ opacity: 0, y: 15 }}
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 }}
-              className="bg-[var(--bg-surface)] rounded-2xl shadow-card-subtle p-5 border border-[var(--border-subtle)]"
+              transition={{ delay: 0.08 }}
+              className="bg-[var(--bg-surface)] rounded-xl shadow-xs p-3.5 border border-[var(--border-subtle)] flex items-center justify-between gap-2.5"
             >
-              <div className="flex items-center gap-3 mb-2">
-                <div className="p-2.5 bg-emerald-50 rounded-xl border border-emerald-100">
-                  <ArrowUp className="w-4 h-4 text-emerald-600" />
-                </div>
-                <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
+              <div className="min-w-0">
+                <h3 className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider truncate">
                   Total Credits
                 </h3>
+                <p className="text-lg sm:text-xl font-extrabold text-emerald-600 mt-0.5 truncate">
+                  {formatCurrency(stats.totalCredits)}
+                </p>
               </div>
-              <p className="text-2xl font-extrabold text-emerald-600">
-                {formatCurrency(stats.totalCredits)}
-              </p>
+              <div className="p-2 bg-emerald-50 rounded-lg border border-emerald-100 shrink-0">
+                <ArrowUp className="w-4 h-4 text-emerald-600" />
+              </div>
             </motion.div>
 
             <motion.div
-              initial={{ opacity: 0, y: 15 }}
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.15 }}
-              className="bg-[var(--bg-surface)] rounded-2xl shadow-card-subtle p-5 border border-[var(--border-subtle)]"
+              transition={{ delay: 0.12 }}
+              className="bg-[var(--bg-surface)] rounded-xl shadow-xs p-3.5 border border-[var(--border-subtle)] flex items-center justify-between gap-2.5"
             >
-              <div className="flex items-center gap-3 mb-2">
-                <div className="p-2.5 bg-red-50 rounded-xl border border-red-100">
-                  <ArrowDown className="w-4 h-4 text-red-600" />
-                </div>
-                <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
+              <div className="min-w-0">
+                <h3 className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider truncate">
                   Total Debits
                 </h3>
+                <p className="text-lg sm:text-xl font-extrabold text-red-600 mt-0.5 truncate">
+                  {formatCurrency(stats.totalDebits)}
+                </p>
               </div>
-              <p className="text-2xl font-extrabold text-red-600">
-                {formatCurrency(stats.totalDebits)}
-              </p>
+              <div className="p-2 bg-red-50 rounded-lg border border-red-100 shrink-0">
+                <ArrowDown className="w-4 h-4 text-red-600" />
+              </div>
             </motion.div>
 
             <motion.div
-              initial={{ opacity: 0, y: 15 }}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.16 }}
+              className="bg-[var(--bg-surface)] rounded-xl shadow-xs p-3.5 border border-[var(--border-subtle)] flex items-center justify-between gap-2.5"
+            >
+              <div className="min-w-0">
+                <h3 className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider truncate">
+                  Transactions
+                </h3>
+                <p className="text-lg sm:text-xl font-extrabold text-[#111111] mt-0.5 truncate">
+                  {stats.totalTransactions}
+                </p>
+              </div>
+              <div className="p-2 bg-gray-50 rounded-lg border border-[var(--border-subtle)] shrink-0">
+                <Receipt className="w-4 h-4 text-gray-700" />
+              </div>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
-              className="bg-[var(--bg-surface)] rounded-2xl shadow-card-subtle p-5 border border-[var(--border-subtle)]"
+              className="bg-[var(--bg-surface)] rounded-xl shadow-xs p-3.5 border border-[var(--border-subtle)] flex items-center justify-between gap-2.5"
             >
-              <div className="flex items-center gap-3 mb-2">
-                <div className="p-2.5 bg-gray-50 rounded-xl border border-[var(--border-subtle)]">
-                  <Receipt className="w-4 h-4 text-gray-700" />
-                </div>
-                <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                  Total Transactions
-                </h3>
-              </div>
-              <p className="text-2xl font-extrabold text-[#111111]">
-                {stats.totalTransactions}
-              </p>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.25 }}
-              className="bg-[var(--bg-surface)] rounded-2xl shadow-card-subtle p-5 border border-[var(--border-subtle)]"
-            >
-              <div className="flex items-center gap-3 mb-2">
-                <div className="p-2.5 bg-amber-50 rounded-xl border border-amber-100">
-                  <Sparkles className="w-4 h-4 text-amber-600" />
-                </div>
-                <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
+              <div className="min-w-0">
+                <h3 className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider truncate">
                   Virtual Bonus
                 </h3>
+                <p className="text-lg sm:text-xl font-extrabold text-amber-600 mt-0.5 truncate">
+                  {virtualTransactions.length}
+                </p>
               </div>
-              <p className="text-2xl font-extrabold text-amber-600">
-                {virtualTransactions.length}
-              </p>
+              <div className="p-2 bg-amber-50 rounded-lg border border-amber-100 shrink-0">
+                <Sparkles className="w-4 h-4 text-amber-600" />
+              </div>
             </motion.div>
           </div>
         </div>
@@ -729,201 +725,247 @@ const WalletPage = () => {
         )}
 
         {/* Real Transaction History Section */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.6 }}
-          className="bg-[var(--bg-surface)] rounded-2xl shadow-lg overflow-hidden border border-[var(--border-subtle)]"
-        >
-          {/* Header */}
-          <div className="p-4 md:p-6 border-b border-[var(--border-subtle)] bg-gradient-to-r from-gray-50 to-white">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <div className="p-2 bg-purple-100 rounded-lg">
-                  <History className="w-5 h-5 md:w-6 md:h-6 text-purple-600" />
-                </div>
-                <div>
-                  <h2 className="text-lg md:text-xl font-bold text-gray-900">
-                    Real Transaction History
-                  </h2>
-                  <p className="text-sm text-gray-600">
-                    All your actual wallet transactions
-                  </p>
-                </div>
-              </div>
+        {(() => {
+          const filteredTx = transactions.filter((t) =>
+            txFilter === "all" ? true : t.type === txFilter
+          );
+          const totalPages = Math.max(1, Math.ceil(filteredTx.length / TX_PER_PAGE));
+          const safePage = Math.min(currentPage, totalPages);
+          const startIdx = (safePage - 1) * TX_PER_PAGE;
+          const paginatedTx = filteredTx.slice(startIdx, startIdx + TX_PER_PAGE);
+          const showingFrom = filteredTx.length === 0 ? 0 : startIdx + 1;
+          const showingTo = Math.min(startIdx + TX_PER_PAGE, filteredTx.length);
 
-              <div className="flex items-center gap-3">
-                {transactions.length > 0 && (
-                  <>
-                    <button
-                      onClick={exportToExcel}
-                      className="hidden sm:flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
-                    >
-                      <Download className="w-4 h-4" />
-                      Export 
-                    </button>
-                  </>
-                )}
-                <span className="bg-purple-100 text-purple-700 text-xs md:text-sm font-medium px-3 py-1.5 rounded-full">
-                  {transactions.length}{" "}
-                  {transactions.length === 1 ? "transaction" : "transactions"}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Transaction List */}
-          <div>
-            <AnimatePresence>
-              {transactions.length === 0 ? (
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  className="text-center py-12"
-                >
-                  <div className="w-20 h-20 md:w-24 md:h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <History className="w-10 h-10 md:w-12 md:h-12 text-gray-400" />
+          return (
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3 }}
+              className="bg-[var(--bg-surface)] rounded-2xl shadow-sm overflow-hidden border border-[var(--border-subtle)]"
+            >
+              {/* Header */}
+              <div className="px-4 py-3.5 md:px-5 border-b border-[var(--border-subtle)] bg-gray-50/70">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex items-center gap-2.5">
+                    <div className="p-2 bg-purple-100 rounded-lg shrink-0">
+                      <History className="w-4 h-4 text-purple-600" />
+                    </div>
+                    <div>
+                      <h2 className="text-base md:text-lg font-bold text-gray-900 leading-tight">
+                        Real Transaction History
+                      </h2>
+                      <p className="text-xs text-gray-500">
+                        All your actual wallet transactions
+                      </p>
+                    </div>
                   </div>
-                  <h3 className="text-lg font-medium text-gray-900 mb-2">
-                    No real transactions found
-                  </h3>
-                  <p className="text-gray-600 mb-6">
-                    Start by adding money to your wallet
-                  </p>
-                  <button
-                    onClick={() => setOpenModal(true)}
-                    className="inline-flex items-center gap-2 bg-gradient-to-r from-purple-600 to-blue-500 hover:from-purple-700 hover:to-blue-600 text-white font-semibold py-2.5 px-6 rounded-xl transition-all"
-                  >
-                    <Plus className="w-4 h-4" />
-                    Add Money
-                  </button>
-                </motion.div>
-              ) : (
-                <div className="divide-y divide-gray-100 max-h-[600px] overflow-y-auto">
-                  {transactions.map((transaction, index) => (
-                    <motion.div
-                      key={transaction._id || index}
-                      initial={{ opacity: 0, x: -20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: index * 0.05 }}
-                      className="p-4 md:p-6 hover:bg-gray-50 transition-colors group"
-                    >
-                      <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-                        {/* Icon and Main Info */}
-                        <div className="flex items-center gap-4 flex-1 min-w-0">
-                          <div
-                            className={`p-3 rounded-xl flex-shrink-0 ${
-                              transaction.type === "credit"
-                                ? "bg-green-100 text-green-600"
-                                : "bg-red-100 text-red-600"
-                            }`}
-                          >
-                            <span className="text-xl">
-                              {getTransactionIcon(
-                                transaction.type,
-                                transaction.source,
-                              )}
-                            </span>
-                          </div>
 
-                          <div className="flex-1 min-w-0">
-                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
-                              <h4 className="font-medium text-gray-900 truncate">
+                  <div className="flex flex-wrap items-center gap-2">
+                    {/* Filter Tabs */}
+                    <div className="inline-flex bg-white border border-gray-200 rounded-lg p-0.5 text-xs font-semibold">
+                      {[
+                        { id: "all", label: "All" },
+                        { id: "credit", label: "Credits" },
+                        { id: "debit", label: "Debits" },
+                      ].map((tab) => (
+                        <button
+                          key={tab.id}
+                          onClick={() => {
+                            setTxFilter(tab.id);
+                            setCurrentPage(1);
+                          }}
+                          className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
+                            txFilter === tab.id
+                              ? "bg-gray-900 text-white"
+                              : "text-gray-600 hover:text-gray-900"
+                          }`}
+                        >
+                          {tab.label}
+                        </button>
+                      ))}
+                    </div>
+
+                    {transactions.length > 0 && (
+                      <button
+                        onClick={exportToExcel}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-gray-700 bg-white border border-gray-200 hover:bg-gray-100 rounded-lg transition-colors cursor-pointer"
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                        Export
+                      </button>
+                    )}
+
+                    <span className="bg-purple-50 text-purple-700 border border-purple-100 text-xs font-semibold px-2.5 py-1 rounded-lg">
+                      {filteredTx.length}{" "}
+                      {filteredTx.length === 1 ? "tx" : "txns"}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Compact Transaction List */}
+              <div>
+                {filteredTx.length === 0 ? (
+                  <div className="text-center py-10 px-4">
+                    <div className="w-14 h-14 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                      <History className="w-7 h-7 text-gray-400" />
+                    </div>
+                    <h3 className="text-sm font-bold text-gray-900 mb-1">
+                      No transactions found
+                    </h3>
+                    <p className="text-xs text-gray-500 mb-4">
+                      {txFilter === "all"
+                        ? "Start by adding money to your wallet"
+                        : `No ${txFilter} transactions yet`}
+                    </p>
+                    {txFilter === "all" && (
+                      <button
+                        onClick={() => setOpenModal(true)}
+                        className="inline-flex items-center gap-1.5 bg-gradient-to-r from-purple-600 to-blue-500 hover:from-purple-700 hover:to-blue-600 text-white text-xs font-semibold py-2 px-4 rounded-lg transition-all cursor-pointer"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                        Add Money
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <div className="divide-y divide-gray-100">
+                    {paginatedTx.map((transaction, index) => {
+                      const isCredit = transaction.type === "credit";
+                      const isSuccess = transaction.status === "success";
+                      return (
+                        <div
+                          key={transaction._id || `${safePage}-${index}`}
+                          className="px-4 py-3 md:px-5 hover:bg-gray-50/80 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+                        >
+                          {/* Left: Icon + Description + Meta */}
+                          <div className="flex items-center gap-3 min-w-0 flex-1">
+                            <div
+                              className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 border ${
+                                isCredit
+                                  ? "bg-emerald-50 text-emerald-600 border-emerald-100"
+                                  : "bg-red-50 text-red-600 border-red-100"
+                              }`}
+                            >
+                              {isCredit ? (
+                                <ArrowUp className="w-4 h-4" />
+                              ) : (
+                                <ArrowDown className="w-4 h-4" />
+                              )}
+                            </div>
+
+                            <div className="min-w-0 flex-1">
+                              <h4 className="text-sm font-semibold text-gray-900 truncate">
                                 {getTransactionDescription(transaction)}
                               </h4>
-                              <div
-                                className={`flex items-center gap-1 font-semibold ${
-                                  transaction.type === "credit"
-                                    ? "text-green-600"
-                                    : "text-red-600"
-                                }`}
-                              >
-                                {transaction.type === "credit" ? (
-                                  <ArrowUp className="w-4 h-4" />
-                                ) : (
-                                  <ArrowDown className="w-4 h-4" />
-                                )}
-                                {formatCurrency(transaction.amount)}
-                              </div>
-                            </div>
-
-                            <div className="flex flex-wrap items-center gap-3 md:gap-4 text-sm text-gray-500">
-                              <div className="flex items-center gap-1">
-                                <Calendar className="w-3 h-3" />
-                                <span>{formatDate(transaction.createdAt)}</span>
-                              </div>
-                              <div className="flex items-center gap-1">
-                                <Clock className="w-3 h-3" />
-                                <span>
+                              <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-gray-500 mt-0.5">
+                                <span className="inline-flex items-center gap-1">
+                                  <Calendar className="w-3 h-3 text-gray-400" />
+                                  {formatDate(transaction.createdAt)}
+                                </span>
+                                <span className="inline-flex items-center gap-1">
+                                  <Clock className="w-3 h-3 text-gray-400" />
                                   {getRelativeTime(transaction.createdAt)}
                                 </span>
+                                {transaction.balanceAfter !== undefined && (
+                                  <span className="text-gray-600 font-medium">
+                                    Bal: {formatCurrency(transaction.balanceAfter)}
+                                  </span>
+                                )}
                               </div>
-                              {transaction.balanceAfter !== undefined && (
-                                <span className="text-xs bg-gray-100 px-2 py-0.5 rounded">
-                                  Balance:{" "}
-                                  {formatCurrency(transaction.balanceAfter)}
-                                </span>
-                              )}
                             </div>
                           </div>
-                        </div>
 
-                        {/* Status and Reference ID */}
-                        <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:w-auto">
-                          <span
-                            className={`px-3 py-1.5 rounded-full text-xs font-medium self-start ${
-                              transaction.status === "success"
-                                ? "bg-green-100 text-green-800"
-                                : "bg-yellow-100 text-yellow-800"
-                            }`}
-                          >
-                            <div className="flex items-center gap-1">
-                              {transaction.status === "success" ? (
+                          {/* Right: Amount + Status + Ref ID */}
+                          <div className="flex items-center justify-between sm:justify-end gap-2.5 pl-12 sm:pl-0 shrink-0">
+                            <span
+                              className={`text-sm font-bold whitespace-nowrap ${
+                                isCredit ? "text-emerald-600" : "text-red-600"
+                              }`}
+                            >
+                              {isCredit ? "+" : "-"}
+                              {formatCurrency(transaction.amount)}
+                            </span>
+
+                            <span
+                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold capitalize border ${
+                                isSuccess
+                                  ? "bg-emerald-50 text-emerald-700 border-emerald-200/70"
+                                  : "bg-amber-50 text-amber-700 border-amber-200/70"
+                              }`}
+                            >
+                              {isSuccess ? (
                                 <CheckCircle className="w-3 h-3" />
                               ) : (
                                 <AlertCircle className="w-3 h-3" />
                               )}
                               {transaction.status}
-                            </div>
-                          </span>
+                            </span>
 
-                          {transaction.referenceId && (
-                            <div className="text-xs text-gray-500 font-mono bg-gray-100 px-2 py-1 rounded truncate max-w-[150px]">
-                              {transaction.referenceId}
-                            </div>
-                          )}
+                            {transaction.referenceId && (
+                              <span
+                                className="hidden md:inline-block text-[10px] text-gray-500 font-mono bg-gray-100 border border-gray-200/70 px-2 py-0.5 rounded-md truncate max-w-[140px]"
+                                title={transaction.referenceId}
+                              >
+                                {transaction.referenceId}
+                              </span>
+                            )}
+                          </div>
                         </div>
-                      </div>
-                    </motion.div>
-                  ))}
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {/* Pagination Footer */}
+              {filteredTx.length > 0 && (
+                <div className="px-4 py-3 md:px-5 border-t border-[var(--border-subtle)] bg-gray-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                  <p className="text-xs text-gray-500">
+                    Showing <span className="font-semibold text-gray-800">{showingFrom}–{showingTo}</span> of{" "}
+                    <span className="font-semibold text-gray-800">{filteredTx.length}</span> transactions
+                  </p>
+
+                  {totalPages > 1 && (
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                        disabled={safePage === 1}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg border border-gray-200 bg-white text-gray-700 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                      >
+                        <ChevronLeft className="w-3.5 h-3.5" />
+                        Prev
+                      </button>
+
+                      {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => (
+                        <button
+                          key={pageNum}
+                          onClick={() => setCurrentPage(pageNum)}
+                          className={`min-w-[28px] h-7 px-2 text-xs font-bold rounded-lg border transition-colors cursor-pointer ${
+                            safePage === pageNum
+                              ? "bg-gray-900 text-white border-gray-900"
+                              : "bg-white text-gray-700 border-gray-200 hover:bg-gray-100"
+                          }`}
+                        >
+                          {pageNum}
+                        </button>
+                      ))}
+
+                      <button
+                        onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                        disabled={safePage === totalPages}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg border border-gray-200 bg-white text-gray-700 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                      >
+                        Next
+                        <ChevronRight className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  )}
                 </div>
               )}
-            </AnimatePresence>
-          </div>
-
-          {/* Footer */}
-          {transactions.length > 0 && (
-            <div className="p-4 md:p-6 border-t border-[var(--border-subtle)] bg-gradient-to-r from-blue-50 to-purple-50">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="flex items-center gap-3">
-                  <Info className="w-5 h-5 text-blue-600 flex-shrink-0" />
-                  <div>
-                    <p className="text-sm text-blue-800">
-                      <span className="font-semibold">Tip:</span> Keep a minimum
-                      balance for seamless payments. Add more funds when needed.
-                    </p>
-                  </div>
-                </div>
-                <button
-                  onClick={() => setOpenModal(true)}
-                  className="text-sm font-medium text-purple-600 hover:text-purple-700 hover:underline whitespace-nowrap"
-                >
-                  Add more funds →
-                </button>
-              </div>
-            </div>
-          )}
-        </motion.div>
+            </motion.div>
+          );
+        })()}
       </div>
 
       {/* Add Money Modal */}

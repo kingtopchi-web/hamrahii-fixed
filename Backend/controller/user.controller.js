@@ -1135,6 +1135,32 @@ export const handleGetRidesBooking = async (req, res, next) => {
         },
       },
 
+      /* Filter only logged-in user's booking BEFORE checking passenger status */
+      {
+        $addFields: {
+          passengers: {
+            $filter: {
+              input: "$passengers",
+              as: "p",
+              cond: {
+                $and: [
+                  { $eq: ["$$p.user", userObjectId] },
+                  ...(bookingStatus
+                    ? [{ $eq: ["$$p.status", bookingStatus] }]
+                    : []),
+                ],
+              },
+            },
+          },
+        },
+      },
+
+      {
+        $match: {
+          "passengers.0": { $exists: true },
+        },
+      },
+
       /* 🔥 FILTER UPCOMING RIDES ONLY IF EXPLICITLY REQUESTED */
       ...(type === "upcoming"
         ? [
@@ -1165,32 +1191,6 @@ export const handleGetRidesBooking = async (req, res, next) => {
             },
           ]
         : []),
-
-      /* Filter only logged-in user's booking */
-      {
-        $addFields: {
-          passengers: {
-            $filter: {
-              input: "$passengers",
-              as: "p",
-              cond: {
-                $and: [
-                  { $eq: ["$$p.user", userObjectId] },
-                  ...(bookingStatus
-                    ? [{ $eq: ["$$p.status", bookingStatus] }]
-                    : []),
-                ],
-              },
-            },
-          },
-        },
-      },
-
-      {
-        $match: {
-          "passengers.0": { $exists: true },
-        },
-      },
 
       /* 🔥 SORT ORDER */
       {

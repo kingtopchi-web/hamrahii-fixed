@@ -99,7 +99,7 @@ const UserSidebar = ({ mobileMenuOpen, setMobileMenuOpen }) => {
       <aside
         ref={asideRef}
         onScroll={handleSidebarScroll}
-        className="lg:col-span-3 space-y-6 hidden lg:block hide-scrollbar lg:h-full lg:overflow-y-auto pb-6"
+        className="lg:col-span-3 space-y-4 hidden lg:flex lg:flex-col lg:sticky lg:top-[92px] lg:self-start lg:max-h-[calc(100vh-100px)] lg:overflow-y-auto hide-scrollbar pb-2"
       >
         {/* User Profile Card - Only on Personal Details */}
         {isPersonalDetails && (
@@ -167,12 +167,12 @@ const UserSidebar = ({ mobileMenuOpen, setMobileMenuOpen }) => {
         )}
 
         {/* Navigation */}
-        <nav className="bg-[var(--bg-surface)] rounded-2xl p-4 border border-[var(--border-subtle)]/50 shadow-sm">
-          <div className="space-y-4">
+        <nav className="bg-[var(--bg-surface)] rounded-lg p-3 border border-[var(--border-subtle)]/50 shadow-sm h-full">
+          <div className="space-y-2.5">
             {categories.map((category, idx) => (
               <div key={idx}>
-                <h4 className="text-xs font-bold text-gray-400 mb-2 px-3 uppercase tracking-wider">{category.title}</h4>
-                <div className="space-y-1">
+                <h4 className="text-[11px] font-bold text-gray-400 mb-1 px-2.5 uppercase tracking-wider">{category.title}</h4>
+                <div className="space-y-0.5">
                   {category.items.map((item) => {
                     const Icon = item.icon;
                     const isActive = item.exact
@@ -184,18 +184,18 @@ const UserSidebar = ({ mobileMenuOpen, setMobileMenuOpen }) => {
                         key={item.path}
                         to={item.path}
                         end={item.exact}
-                        className={`group flex items-center gap-3 p-3 rounded-xl transition-all duration-300 ${
+                        className={`group flex items-center gap-2.5 px-2.5 py-2 rounded-xl transition-all duration-300 ${
                           isActive
                             ? "bg-gradient-to-r from-[#E10600]/10 to-[#F59E0B]/10 text-[#E10600] border-l-4 border-[#E10600]"
                             : "text-[#555555] hover:bg-[#F7F7F7] hover:text-[#E10600]"
                         }`}
                       >
-                        <div className={`p-2 rounded-lg transition-all duration-300 ${
+                        <div className={`p-1.5 rounded-lg transition-all duration-300 ${
                           isActive
                             ? "bg-[#E10600] text-white"
                             : "bg-[#F7F7F7] text-[#555555] group-hover:bg-[#E10600] group-hover:text-white"
                         }`}>
-                          <Icon size={18} />
+                          <Icon size={16} />
                         </div>
                         <span className="font-medium flex-1 text-sm">{item.label}</span>
                         {isActive && (

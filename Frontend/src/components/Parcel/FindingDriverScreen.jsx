@@ -250,7 +250,7 @@ const FindingDriverScreen = ({ parcel: initialParcel, onBack, onDriverAssigned, 
   };
 
   return (
-    <div className="relative w-full my-2 flex flex-col bg-[var(--bg-surface)] rounded-2xl border border-[var(--border-subtle)] shadow-md overflow-hidden">
+    <div className="relative w-full h-full flex flex-col bg-[var(--bg-surface)] rounded-2xl border border-[var(--border-subtle)] shadow-md overflow-hidden">
       
       {/* Top Navigation Bar */}
       <div className="px-4 py-3 sm:px-5 sm:py-3.5 grid grid-cols-3 items-center border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] z-10">
@@ -286,7 +286,7 @@ const FindingDriverScreen = ({ parcel: initialParcel, onBack, onDriverAssigned, 
       </div>
 
       {/* Main Interactive Map Section */}
-      <div className="relative w-full h-[270px] sm:h-[330px] bg-gray-100 overflow-hidden">
+      <div className="relative w-full flex-1 min-h-[250px] bg-gray-100 overflow-hidden">
         {isLoaded ? (
           <GoogleMap
             mapContainerStyle={{ width: "100%", height: "100%" }}

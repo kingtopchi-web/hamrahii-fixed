@@ -77,14 +77,14 @@ const MyParcels = () => {
           </button>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:h-[calc(100vh-5.5rem)]">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
 
           <UserSidebar
             mobileMenuOpen={mobileMenuOpen}
             setMobileMenuOpen={setMobileMenuOpen}
           />
 
-          <main className="lg:col-span-9 space-y-6 lg:h-full lg:overflow-y-auto hide-scrollbar pb-16 lg:pb-6 lg:px-0 px-4">
+          <main className="lg:col-span-9 flex flex-col space-y-6 pb-2 lg:px-0 px-4">
             {findingParcel ? (
               <FindingDriverScreen
                 parcel={findingParcel}
@@ -167,7 +167,7 @@ const MyParcels = () => {
                                 )}
                               </div>
                               <h3 className="font-semibold text-gray-900 flex items-center gap-2">
-                                {parcel.pickup.city} <span className="text-gray-300">→</span> {parcel.dropoff.city}
+                                {parcel.pickup?.city || 'Pickup'} <span className="text-gray-300">→</span> {parcel.dropoff?.city || 'Drop'}
                               </h3>
                               <p className="text-xs text-gray-500 flex items-center gap-1 mt-1">
                                 <Calendar size={12} /> {new Date(parcel.createdAt).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true })}
@@ -187,16 +187,9 @@ const MyParcels = () => {
                         </div>
 
                         {/* Expanded Details */}
-                        <AnimatePresence>
-                          {isExpanded && (
-                            <motion.div
-                              initial={{ height: 0, opacity: 0 }}
-                              animate={{ height: "auto", opacity: 1 }}
-                              exit={{ height: 0, opacity: 0 }}
-                              transition={{ duration: 0.2 }}
-                              className="border-t border-[var(--border-subtle)] bg-gray-50/50"
-                            >
-                              <div className="p-5 space-y-6">
+                        {isExpanded && (
+                          <div className="border-t border-[var(--border-subtle)] bg-gray-50/50">
+                            <div className="p-5 space-y-6">
 
                                 {/* Route Details with Real-time Live Tracking Map (Full Width) */}
                                 <div className="w-full">
@@ -236,12 +229,12 @@ const MyParcels = () => {
                                         </div>
                                         <div>
                                           <p className="text-xs text-gray-500">Receiver</p>
-                                          <p className="text-sm font-medium text-gray-900">{parcel.receiverDetails.name}</p>
+                                          <p className="text-sm font-medium text-gray-900">{parcel.receiverDetails?.name || '—'}</p>
                                         </div>
                                       </div>
                                       <div className="text-right">
                                         <p className="text-xs text-gray-500">Phone</p>
-                                        <p className="text-sm font-medium text-gray-900">{parcel.receiverDetails.phone}</p>
+                                        <p className="text-sm font-medium text-gray-900">{parcel.receiverDetails?.phone || '—'}</p>
                                       </div>
                                     </div>
 
@@ -323,9 +316,8 @@ const MyParcels = () => {
                                 </div>
 
                               </div>
-                            </motion.div>
-                          )}
-                        </AnimatePresence>
+                            </div>
+                        )}
                       </div>
                     );
                   })}

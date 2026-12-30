@@ -205,6 +205,9 @@ const Login = () => {
       });
 
       if (res?.data?.success) {
+        if (res.data.token) {
+          localStorage.setItem("userToken", res.data.token);
+        }
         clearUserSessionDrafts();
         dispatch(setUserDetails(res?.data?.user));
         toast.success(res?.data?.message || "Login successful!");

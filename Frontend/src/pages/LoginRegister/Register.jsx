@@ -447,6 +447,9 @@ const Register = () => {
       const response = await Axios.post(api.user.register, registrationData);
 
       if (response.data?.success) {
+        if (response?.data?.token) {
+          localStorage.setItem("userToken", response.data.token);
+        }
         clearUserSessionDrafts();
         setSuccess(true);
         dispatch(setUserDetails(response?.data?.user));
